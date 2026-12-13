@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EPPP 1: Integrated IPA &amp; Phonology Quest</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QRCode.js for real scannable QR codes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --navy-dark: #0f2342;
+      --navy-accent: #1e3a6e;
+      --cream-bg: #faf6ee;
+      --sky-bg: #eaf3fb;
+      --sand-border: #e4dac7;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #eaf3fb 0%, #faf6ee 55%, #eef5fc 100%);
+      color: #152238;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    .ipa-symbol {
+      font-family: 'Inter', 'Lucida Sans Unicode', 'DejaVu Sans', sans-serif;
+      letter-spacing: 0.015em;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f2ede2; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #b5c2d4; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8da0b8; }
+
+    /* Board Tile Hover & Active States */
+    .board-tile {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+    .board-tile:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 22px -8px rgba(15, 35, 66, 0.22);
+    }
+    .tile-current {
+      box-shadow: 0 0 0 3px #1e3a6e, 0 14px 26px -6px rgba(15, 35, 66, 0.28);
+    }
+
+    /* Dice Roll Animation */
+    @keyframes diceTumble {
+      0% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-16deg) scale(1.12); }
+      45% { transform: rotate(16deg) scale(1.15); }
+      70% { transform: rotate(-10deg) scale(1.07); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .dice-tumbling {
+      animation: diceTumble 0.55s ease-in-out;
+    }
+
+    /* Modal Entrance */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Audio Visualizer Bars */
+    @keyframes eqBar {
+      0%, 100% { height: 5px; }
+      50% { height: 18px; }
+    }
+    .eq-bar {
+      animation: eqBar 0.65s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-200 selection:text-slate-900">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER & MAIN NAVIGATION TABS                                         -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-[#0f2342]/95 backdrop-blur-md text-white border-b border-slate-700/80 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- App Title & Course Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow-md ipa-symbol">
+          /ə/
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">
+              EPPP 1: Integrated IPA &amp; Phonology Quest
+            </h1>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-300/20 text-amber-200 border border-amber-300/40">
+              English Language Education
+            </span>
+          </div>
+          <p class="text-xs text-sky-200/90">
+            Monophthongs • Diphthongs • Consonants • Phonological Processes • Practice &amp; Evaluation
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Action Controls -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="openOnboardingModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition cursor-pointer">
+          <span>📱 Guide &amp; QR Code</span>
+        </button>
+
+        <button onclick="toggleSpeechSpeed()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition cursor-pointer"
+          title="Toggle pronunciation audio speed between Normal (1.0x) and Slow (0.7x)">
+          <span id="speedIndicatorDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+          <span>Audio: <strong id="speedIndicatorText">Normal (1.0x)</strong></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-[#163059] border-t border-white/10 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1.5 py-2 min-w-max">
+        <button onclick="switchTab('board')" id="tab-btn-board"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-[#0f2342] shadow-sm transition cursor-pointer">
+          🎲 Board Game (24 Tiles)
+        </button>
+        <button onclick="switchTab('module')" id="tab-btn-module"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-sky-100 hover:bg-white/10 transition cursor-pointer">
+          📚 IPA &amp; Phonology Module
+        </button>
+        <button onclick="switchTab('practice')" id="tab-btn-practice"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-sky-100 hover:bg-white/10 transition cursor-pointer">
+          🎤 Practice &amp; Quiz
+        </button>
+        <button onclick="switchTab('summary')" id="tab-btn-summary"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-sky-100 hover:bg-white/10 transition cursor-pointer">
+          📋 Summary &amp; Quotes
+        </button>
+        <button onclick="switchTab('bio')" id="tab-btn-bio"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-sky-100 hover:bg-white/10 transition cursor-pointer">
+          🎓 Author &amp; Lecturer Bio
+        </button>
+        <button onclick="switchTab('ai')" id="tab-btn-ai"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-sky-100 hover:bg-white/10 transition cursor-pointer">
+          🤖 AI Responsibility &amp; Prompts
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- TOP LEARNING BANNER: QUICK INSTRUCTIONS & MOTIVATIONAL QUOTE          -->
+  <!-- ===================================================================== -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 space-y-3">
+    <!-- Persistent Compact Workflow Strip -->
+    <div class="rounded-2xl bg-white/90 border border-[#e4dac7] px-4 py-2.5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-700">
+        <span class="font-extrabold text-[#0f2342]">🧭 Learning Flow:</span>
+        <span><strong>1.</strong> Scan QR / Pick Mode</span>
+        <span>→ <strong>2.</strong> Listen to Voice (1.0x / 0.7x)</span>
+        <span>→ <strong>3.</strong> Follow Post-Listening Action</span>
+        <span>→ <strong>4.</strong> Complete Drills &amp; Quiz</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="liveSpeechStatus" class="px-2.5 py-1 rounded-lg bg-[#eaf3fb] text-[#1e3a6e] font-semibold">
+          🔊 Ready for audio playback
+        </span>
+      </div>
+    </div>
+
+    <!-- Motivational Quote Banner -->
+    <div class="rounded-2xl bg-[#faf6ee] border border-[#e4dac7] px-4 py-3 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <span class="w-8 h-8 rounded-xl bg-[#0f2342] text-amber-300 flex items-center justify-center text-sm font-bold shrink-0">
+          ✦
+        </span>
+        <div>
+          <p id="bannerQuoteText" class="text-xs sm:text-sm font-bold text-[#0f2342] italic">
+            “Clear pronunciation is not about erasing who you are—it is about giving your ideas effortless clarity so every listener hears your voice.”
+          </p>
+          <p id="bannerQuoteAuthor" class="text-[11px] text-slate-600 mt-0.5">
+            — EPPP 1 Pronunciation Motivation • Focus on Intelligibility, Contrast &amp; Rhythm
+          </p>
+        </div>
+      </div>
+      <button onclick="cycleQuote()"
+        class="shrink-0 self-end sm:self-center px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-[#0f2342] border border-[#d6cbb7] text-xs font-bold transition cursor-pointer">
+        New Quote ↻
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 1: 24-TILE INTERACTIVE DIGITAL BOARD GAME                         -->
+  <!-- ===================================================================== -->
+  <main id="section-board" class="tab-section max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Left Sidebar: Dice, Turn Tracker & Scoreboard (4 cols) -->
+    <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-28">
+      <!-- Dice & Player Turn Card -->
+      <section class="bg-white rounded-3xl p-5 border border-[#e4dac7] shadow-md">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#1e3a6e] bg-sky-100 px-3 py-1 rounded-full">
+            Game Controls
+          </span>
+          <div class="flex items-center gap-1">
+            <button onclick="setPlayerMode(1)" id="mode-1p-btn"
+              class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#0f2342] text-white cursor-pointer">
+              1P Solo
+            </button>
+            <button onclick="setPlayerMode(2)" id="mode-2p-btn"
+              class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+              2P Versus
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Player Banner -->
+        <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-[#eaf3fb] border border-sky-200 mb-4">
+          <div id="activeTokenBadge" class="w-11 h-11 rounded-2xl bg-[#0f2342] text-white flex items-center justify-center font-extrabold text-sm shadow">
+            P1
+          </div>
+          <div>
+            <p id="activePlayerLabel" class="font-extrabold text-[#0f2342] text-sm sm:text-base">Player 1 (Solo)</p>
+            <p class="text-xs text-slate-600">Roll the die (1–4) or click any tile to practice.</p>
+          </div>
+        </div>
+
+        <!-- Dice Roller & Roll Button -->
+        <div class="flex items-center gap-3.5">
+          <div id="diceVisual" class="w-20 h-20 shrink-0 rounded-2xl bg-[#0f2342] text-white flex flex-col items-center justify-center shadow-md border-2 border-sky-400/40 select-none">
+            <span id="diceValue" class="text-3xl font-extrabold leading-none">🎲</span>
+            <span id="diceCaption" class="text-[10px] uppercase tracking-wider text-sky-200 mt-1">1–4 Die</span>
+          </div>
+
+          <button id="rollDieBtn" onclick="rollDie()"
+            class="flex-1 py-4 px-4 rounded-2xl bg-gradient-to-r from-[#0f2342] to-[#1e3a6e] hover:from-[#163059] hover:to-[#284e91] active:scale-[0.98] text-white font-extrabold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
+            <span>Roll Die</span>
+            <span>→</span>
+          </button>
+        </div>
+
+        <!-- Turn Status Feed -->
+        <div id="turnFeedBox" class="mt-4 p-3 rounded-xl bg-[#faf6ee] border border-[#e4dac7] text-xs text-slate-700 leading-relaxed">
+          Roll the die to advance along the 24-tile integrated phonology path, or click any tile to inspect its audio and post-listening task.
+        </div>
+      </section>
+
+      <!-- Scoreboard & Pronunciation Progress -->
+      <section class="bg-white rounded-3xl p-5 border border-[#e4dac7] shadow-md">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-extrabold text-[#0f2342] text-sm sm:text-base">Scoreboard &amp; Oral XP</h2>
+          <button onclick="resetGameBoard()" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">
+            Reset Board ↻
+          </button>
+        </div>
+
+        <div id="scoreboardContainer" class="space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Color Legend -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-2 gap-1.5 text-[11px] font-bold">
+          <div class="px-2.5 py-1.5 rounded-xl bg-sky-50 text-sky-900 border border-sky-200">● Monophthong (12)</div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-900 border border-indigo-200">● Diphthong (8)</div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-teal-50 text-teal-900 border border-teal-200">● Consonant (24)</div>
+          <div class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200">● Phon. Process (5)</div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Main Board: 24 Integrated Tiles (8 cols) -->
+    <section class="lg:col-span-8 bg-white/95 rounded-3xl p-4 sm:p-6 border border-[#e4dac7] shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#0f2342]">
+            24-Tile Integrated Phonetics &amp; Phonology Board
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Covers <strong>Monophthongs, Diphthongs, Consonants,</strong> and <strong>5 Phonological Processes</strong> in one connected journey.
+          </p>
+        </div>
+        <span class="px-3 py-1.5 rounded-full text-xs font-bold bg-[#eaf3fb] text-[#0f2342] border border-sky-200">
+          🔊 Click Tile = Audio + Task + Quiz
+        </span>
+      </div>
+
+      <div id="boardTilesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: INTEGRATED IPA & PHONOLOGICAL PROCESSES MODULE                 -->
+  <!-- ===================================================================== -->
+  <section id="section-module" class="tab-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <div class="bg-white rounded-3xl p-5 sm:p-7 border border-[#e4dac7] shadow-md space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-[#0f2342]">
+            EPPP 1 Reference Module
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#0f2342] mt-2">
+            Integrated Vowels, Consonants &amp; Phonological Processes
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Select any category below, click a card to hear the pronunciation model, and follow its post-listening articulatory action.
+          </p>
+        </div>
+
+        <!-- Module Category Buttons -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="renderModuleCategory('monophthongs')" id="mod-btn-monophthongs"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0f2342] text-white cursor-pointer">
+            12 Monophthongs
+          </button>
+          <button onclick="renderModuleCategory('diphthongs')" id="mod-btn-diphthongs"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#faf6ee] text-[#0f2342] border border-[#e4dac7] cursor-pointer">
+            8 Diphthongs
+          </button>
+          <button onclick="renderModuleCategory('consonants')" id="mod-btn-consonants"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#faf6ee] text-[#0f2342] border border-[#e4dac7] cursor-pointer">
+            24 Consonants
+          </button>
+          <button onclick="renderModuleCategory('processes')" id="mod-btn-processes"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#faf6ee] text-[#0f2342] border border-[#e4dac7] cursor-pointer">
+            5 Phonological Processes
+          </button>
+          <button onclick="renderModuleCategory('minimalpairs')" id="mod-btn-minimalpairs"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#faf6ee] text-[#0f2342] border border-[#e4dac7] cursor-pointer">
+            Minimal Pairs &amp; Sets
+          </button>
+          <button onclick="renderModuleCategory('definitions')" id="mod-btn-definitions"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#faf6ee] text-[#0f2342] border border-[#e4dac7] cursor-pointer">
+            Definitions &amp; Concepts
+          </button>
+        </div>
+      </div>
+
+      <!-- Post-Listening Action Banner for Selected Module Card -->
+      <div class="p-4 rounded-2xl bg-[#faf6ee] border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
+            📌 Post-Listening Action Guide
+          </span>
+          <p id="modulePostActionBanner" class="text-xs sm:text-sm text-slate-800 mt-0.5">
+            Click any phoneme, phonological process, or minimal pair card below to hear its audio and see your articulatory task.
+          </p>
+        </div>
+        <span id="moduleActiveAudioTag" class="text-xs font-bold text-[#1e3a6e] shrink-0">
+          🔊 Ready
+        </span>
+      </div>
+
+      <!-- Dynamic Module Cards Container -->
+      <div id="moduleCardsContainer" class="space-y-6">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 3: GUIDED PRACTICE DRILLS & EVALUATION QUIZ                      -->
+  <!-- ===================================================================== -->
+  <section id="section-practice" class="tab-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: Guided Pronunciation Drills (5 cols) -->
+      <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-[#e4dac7] shadow-md space-y-4">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#1e3a6e]">
+              Oral Practice Lab
+            </span>
+            <h2 class="text-lg font-extrabold text-[#0f2342]">Guided Pronunciation Drills</h2>
+          </div>
+          <span id="drillCounterBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-[#0f2342]">
+            0 / 7 Done
+          </span>
+        </div>
+
+        <div id="drillsListContainer" class="space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Right: 11-Question Evaluation Quiz (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-[#e4dac7] shadow-md space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
+              Comprehension &amp; Transcription Check
+            </span>
+            <h2 class="text-lg font-extrabold text-[#0f2342]">EPPP 1 Evaluation Quiz</h2>
+          </div>
+          <button onclick="resetEvaluationQuiz()"
+            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+            Reset Quiz ↻
+          </button>
+        </div>
+
+        <div id="quizQuestionsContainer" class="space-y-4">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div id="quizScoreSummary" class="text-xs sm:text-sm font-semibold text-slate-700">
+            Select your answers above and click <strong>Submit &amp; Check Score</strong>.
+          </div>
+          <button onclick="submitEvaluationQuiz()"
+            class="px-5 py-2.5 rounded-2xl bg-[#0f2342] hover:bg-[#1e3a6e] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer shrink-0">
+            Submit &amp; Check Score ✓
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 4: SUMMARY & MOTIVATIONAL QUOTES                                  -->
+  <!-- ===================================================================== -->
+  <section id="section-summary" class="tab-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#e4dac7] shadow-md space-y-6">
+      <div class="border-b border-slate-200 pb-4">
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#eaf3fb] text-[#0f2342]">
+          Integrated Course Synthesis
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-[#0f2342] mt-2">
+          EPPP 1 Summary: How Vowels, Consonants &amp; Phonological Processes Work Together
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          A unified overview connecting isolated phoneme articulation with natural connected speech in English.
+        </p>
+      </div>
+
+      <!-- 3-Pillar Integrated Summary -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="p-5 rounded-2xl bg-[#eaf3fb]/70 border border-sky-200 space-y-2.5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-[#0f2342] text-white flex items-center justify-center font-bold ipa-symbol">/iː/</span>
+            <h3 class="font-extrabold text-[#0f2342] text-base">1. Monophthongs &amp; Diphthongs</h3>
+          </div>
+          <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
+            <li>• <strong>12 Monophthongs:</strong> 7 short vowels (/ɪ, e, æ, ʌ, ɒ, ʊ, ə/) and 5 long vowels (/iː, ɑː, ɔː, uː, ɜː/) distinguished by tongue height, advancement, lip rounding, and length.</li>
+            <li>• <strong>8 Diphthongs:</strong> 5 closing glides (/eɪ, aɪ, ɔɪ, əʊ, aʊ/) moving toward /ɪ/ or /ʊ/, and 3 centering glides (/ɪə, eə, ʊə/) moving toward /ə/.</li>
+          </ul>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-[#faf6ee] border border-[#e4dac7] space-y-2.5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-[#1e3a6e] text-white flex items-center justify-center font-bold ipa-symbol">/θ/</span>
+            <h3 class="font-extrabold text-[#0f2342] text-base">2. 24 English Consonants</h3>
+          </div>
+          <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
+            <li>• Defined by <strong>voicing</strong> (voiceless vs. voiced), <strong>place of articulation</strong> (bilabial to glottal), and <strong>manner</strong> (plosives, fricatives, affricates, nasals, approximants).</li>
+            <li>• Key contrast drills include /θ/ vs. /ð/, /f/ vs. /v/, /s/ vs. /z/, /ʃ/ vs. /ʒ/, /tʃ/ vs. /dʒ/, and velar nasal /ŋ/.</li>
+          </ul>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-emerald-800 text-white flex items-center justify-center font-bold">⇄</span>
+            <h3 class="font-extrabold text-[#0f2342] text-base">3. Phonological Processes</h3>
+          </div>
+          <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
+            <li>• <strong>Assimilation:</strong> Sound adapts to a neighboring sound (<em>ten bikes</em> → /tem baɪks/).</li>
+            <li>• <strong>Elision:</strong> Omission of a sound in clusters (<em>next day</em> → /neks deɪ/).</li>
+            <li>• <strong>Linking /r/:</strong> Connecting final orthographic <em>r</em> to a following vowel (<em>far away</em> → /fɑːr əˈweɪ/).</li>
+            <li>• <strong>Aspiration &amp; Vowel Reduction:</strong> Puff of air [pʰ, tʰ, kʰ] in stressed initial stops; unstressed vowels weakening to schwa /ə/.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Minimal Pairs & Overall Course Conclusion -->
+      <div class="p-5 rounded-2xl bg-indigo-50/75 border border-indigo-200 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-extrabold text-[#0f2342]">
+            🎯 Conclusion: Minimal Pairs, Minimal Sets &amp; Integrated Phonology
+          </h3>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-900 text-white ipa-symbol">
+            /ʃɪp/ ≠ /ʃiːp/ • /pɪt/ • /bɪt/ • /tɪt/ • /kɪt/
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <strong>Minimal pairs</strong> (e.g., <em>ship</em> /ʃɪp/ vs. <em>sheep</em> /ʃiːp/) and <strong>minimal sets</strong> (e.g., <em>pit – pet – pat – put – putt – pot</em> or <em>pin – bin – tin – din – kin</em>) demonstrate how changing a single phoneme across <strong>voicing</strong>, <strong>place of articulation</strong>, <strong>manner of articulation</strong>, or <strong>vowel quality/glide</strong> changes word meaning. Together with <strong>phonological processes</strong> in connected speech, they form the foundation of intelligible spoken English in <strong>EPPP 1</strong>.
+        </p>
+      </div>
+
+      <!-- Authoritative Academic References -->
+      <div class="p-5 rounded-2xl bg-[#faf6ee] border border-[#e4dac7] space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-extrabold text-[#0f2342]">
+            📖 Authoritative Sources &amp; Academic References (Sumber Otoritatif)
+          </h3>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0f2342] text-white">
+            IPA &amp; English Phonology Standards
+          </span>
+        </div>
+        <ol class="list-decimal list-inside text-xs sm:text-sm text-slate-700 space-y-2 leading-relaxed">
+          <li><strong>Roach, P. (2009).</strong> <em>English Phonetics and Phonology: A Practical Course</em> (4th ed.). Cambridge University Press. — Primary reference for RP 12 monophthongs, 8 diphthongs, 24 consonants, minimal pairs/sets, and connected speech processes.</li>
+          <li><strong>International Phonetic Association [IPA]. (1999 / revised 2020).</strong> <em>Handbook of the International Phonetic Association: A Guide to the Use of the International Phonetic Alphabet</em>. Cambridge University Press. — Official IPA chart symbols, voicing, place, and manner classifications.</li>
+          <li><strong>Ladefoged, P., &amp; Johnson, K. (2015).</strong> <em>A Course in Phonetics</em> (7th ed.). Cengage Learning. — Articulatory phonetics principles, airstream mechanisms, and phonetic transcription standards.</li>
+          <li><strong>Cruttenden, A. (2014).</strong> <em>Gimson’s Pronunciation of English</em> (8th ed.). Routledge. — Comprehensive reference on English vowel contrasts, consonant allophones, aspiration, and weak forms.</li>
+          <li><strong>Carr, P. (2013).</strong> <em>English Phonetics and Phonology: An Introduction</em> (2nd ed.). Wiley-Blackwell. — Foundational reference on phonemic contrast, minimal pairs, minimal sets, and phonological rules.</li>
+        </ol>
+      </div>
+
+      <!-- Motivational Quotes Cards -->
+      <div class="pt-4 border-t border-slate-200">
+        <h3 class="text-base sm:text-lg font-extrabold text-[#0f2342] mb-3">
+          ✦ Motivational Quotes for Pronunciation &amp; Phonology Learners
+        </h3>
+        <div id="summaryQuotesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 5: AUTHOR & LECTURER BIOGRAPHY (LOCALSTORAGE PERSISTED)          -->
+  <!-- ===================================================================== -->
+  <section id="section-bio" class="tab-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#e4dac7] shadow-md space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-slate-200">
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">
+            Academic Profiles
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#0f2342] mt-2">
+            Author &amp; Course Lecturer Biography
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Changes are automatically saved in your browser (<code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">localStorage</code>) so your details stay intact.
+          </p>
+        </div>
+
+        <button onclick="toggleBioEditor()" id="toggleBioEditBtn"
+          class="px-4 py-2.5 rounded-xl bg-[#0f2342] hover:bg-[#1e3a6e] text-white text-xs font-bold shadow-sm transition cursor-pointer">
+          ✏️ Edit Author &amp; Lecturer Bio
+        </button>
+        <button onclick="downloadHtmlWithBio()"
+          class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+          title="Download a copy of this HTML file with your edited Author & Lecturer biography permanently embedded">
+          💾 Download HTML + Bio
+        </button>
+      </div>
+
+      <!-- Author & Lecturer Biography Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="p-5 rounded-2xl bg-[#eaf3fb]/70 border border-sky-200 space-y-3">
+          <div class="flex items-start gap-4">
+            <img id="bioAuthorPhoto"
+              src="https://placehold.co/160x160/0f2342/ffffff?text=Author+Photo"
+              onerror="this.src='https://placehold.co/160x160/0f2342/ffffff?text=Author'"
+              alt="Student Author Portrait"
+              class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-white shadow-md shrink-0 bg-[#0f2342]" />
+            <div class="space-y-1">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#1e3a6e]">Student Author</span>
+              <h3 id="bioAuthorName" class="text-lg font-extrabold text-[#0f2342]">EPPP 1 Student Author</h3>
+              <p id="bioAuthorIdClass" class="text-xs font-bold text-slate-700">Student ID • Class EPPP 1 (ABCDE)</p>
+              <p id="bioAuthorInstitution" class="text-xs font-semibold text-[#1e3a6e]">English Language Education Study Program</p>
+            </div>
+          </div>
+          <p id="bioAuthorText" class="text-xs sm:text-sm text-slate-700 leading-relaxed pt-1 border-t border-sky-200/80">
+            Designed and developed this integrated digital board game and phonology learning resource to support active listening, accurate IPA pronunciation, minimal pair &amp; minimal set contrast, articulatory mastery, and connected speech awareness.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-[#faf6ee] border border-[#e4dac7] space-y-3">
+          <div class="flex items-start gap-4">
+            <img id="bioLecturerPhoto"
+              src="https://placehold.co/160x160/1e3a6e/ffffff?text=Lecturer+Photo"
+              onerror="this.src='https://placehold.co/160x160/1e3a6e/ffffff?text=Lecturer'"
+              alt="Course Lecturer Portrait"
+              class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-white shadow-md shrink-0 bg-[#1e3a6e]" />
+            <div class="space-y-1">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">Course Lecturer</span>
+              <h3 id="bioLecturerName" class="text-lg font-extrabold text-[#0f2342]">EPPP 1 Course Lecturer</h3>
+              <p id="bioLecturerId" class="text-xs font-bold text-slate-700">Lecturer ID / NIP • English Phonetics &amp; Phonology</p>
+              <p id="bioLecturerField" class="text-xs font-semibold text-[#1e3a6e]">Phonetics, Phonology &amp; Pronunciation Pedagogy</p>
+            </div>
+          </div>
+          <p id="bioLecturerText" class="text-xs sm:text-sm text-slate-700 leading-relaxed pt-1 border-t border-[#e4dac7]">
+            Guides EPPP 1 students in mastering English vowel and consonant systems (voicing, place, and manner of articulation), minimal pairs and sets, connected speech processes, and interactive instructional design.
+          </p>
+        </div>
+      </div>
+
+      <!-- Editable Biography Form Panel -->
+      <div id="bioEditorPanel" class="hidden p-5 rounded-2xl bg-slate-50 border-2 border-[#0f2342]/20 space-y-4">
+        <h3 class="text-sm font-extrabold text-[#0f2342]">Edit Author &amp; Lecturer Details (Including Photos)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2.5">
+            <p class="text-xs font-bold text-[#1e3a6e]">Author Profile &amp; Photo</p>
+            <input id="editAuthorName" type="text" placeholder="Author Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+            <input id="editAuthorIdClass" type="text" placeholder="Student ID & Class" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+            <input id="editAuthorInstitution" type="text" placeholder="University / Study Program" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+            <input id="editAuthorPhotoUrl" type="text" placeholder="Author Photo URL (optional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+            <label class="block text-[11px] font-semibold text-slate-700">
+              Or upload Author photo from device:
+              <input id="editAuthorPhotoFile" type="file" accept="image/*" onchange="handleBioPhotoUpload(event, 'author')" class="mt-1 block w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-[#0f2342] file:text-white file:font-bold cursor-pointer" />
+            </label>
+            <textarea id="editAuthorText" rows="3" placeholder="Author bio..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"></textarea>
+          </div>
+          <div class="space-y-2.5">
+            <p class="text-xs font-bold text-amber-900">Lecturer Profile &amp; Photo</p>
+            <input id="editLecturerName" type="text" placeholder="Lecturer Name & Title" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+            <input id="editLecturerId" type="text" placeholder="Lecturer ID / NIP" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+            <input id="editLecturerField" type="text" placeholder="Specialization / Course" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+            <input id="editLecturerPhotoUrl" type="text" placeholder="Lecturer Photo URL (optional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm" />
+            <label class="block text-[11px] font-semibold text-slate-700">
+              Or upload Lecturer photo from device:
+              <input id="editLecturerPhotoFile" type="file" accept="image/*" onchange="handleBioPhotoUpload(event, 'lecturer')" class="mt-1 block w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-amber-800 file:text-white file:font-bold cursor-pointer" />
+            </label>
+            <textarea id="editLecturerText" rows="3" placeholder="Lecturer bio..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm"></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button onclick="toggleBioEditor()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">
+            Cancel
+          </button>
+          <button onclick="saveBioDetails()" class="px-5 py-2 rounded-xl bg-[#0f2342] text-white text-xs font-bold cursor-pointer">
+            Save Biography ✓
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 6: AI RESPONSIBLE USE & PROMPT TRANSPARENCY LOG                   -->
+  <!-- ===================================================================== -->
+  <section id="section-ai" class="tab-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#e4dac7] shadow-md space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-slate-200">
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-950">
+            Academic Integrity &amp; AI Responsible Use
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#0f2342] mt-2">
+            AI Transparency Statement &amp; Chronological Prompt Log
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Full documentation of the AI tool utilized and the core prompts given during the development of this EPPP 1 learning media.
+          </p>
+        </div>
+
+        <button onclick="copyAiPromptLog()" id="copyAiLogBtn"
+          class="px-4 py-2.5 rounded-xl bg-[#0f2342] hover:bg-[#1e3a6e] text-white text-xs font-bold shadow-sm transition cursor-pointer">
+          📋 Copy AI Statement &amp; Prompts
+        </button>
+        <button onclick="toggleAiPromptEditor()" id="editAiLogBtn"
+          class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
+          ✏️ Edit Prompts
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+          <!-- Generated Live Scannable QR Code -->
+          <div class="sm:col-span-5 p-4 rounded-2xl bg-[#faf6ee] border-2 border-[#e4dac7] text-center space-y-2.5">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#0f2342]">
+              📱 Scannable QR Code (Live Web Link)
+            </p>
+            <div id="aiTabQrBox" class="w-36 h-36 mx-auto bg-white p-2 rounded-2xl border border-slate-300 shadow-xs flex items-center justify-center overflow-hidden">
+              <!-- Live QR rendered by JS -->
+            </div>
+            <div class="space-y-1.5 text-left">
+              <label for="customQrUrlInput" class="block text-[10px] font-bold text-slate-700">
+                Paste your hosted link (Netlify Drop / GitHub Pages):
+              </label>
+              <input id="customQrUrlInput" type="url" placeholder="https://your-eppp1-game.netlify.app"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] text-slate-800" />
+              <div class="flex gap-1.5">
+                <button onclick="updateLiveQrCodes()"
+                  class="flex-1 py-1.5 px-2.5 rounded-lg bg-[#0f2342] hover:bg-[#1e3a6e] text-white text-[10px] font-bold cursor-pointer">
+                  Generate QR
+                </button>
+                <button onclick="downloadQrCodePng()"
+                  class="py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer"
+                  title="Download QR image as PNG">
+                  ⬇ PNG
+                </button>
+              </div>
+            </div>
+            <button onclick="testQrLaunch()" id="qrTestBtn"
+              class="w-full py-1.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold cursor-pointer">
+              ✓ Test Audio Playback
+            </button>
+          </div>
+          <div class="sm:col-span-7 space-y-2 text-xs text-slate-700 leading-relaxed">
+            <p class="font-extrabold text-[#0f2342]">1. AI System &amp; Model Utilized</p>
+            <p><strong>Tool:</strong> Google Gemini (Gemini 3 Flash — Web Environment)</p>
+            <p class="font-extrabold text-[#0f2342] pt-1">2. Student Responsible Use &amp; Verification</p>
+            <p>AI was used to scaffold the interactive HTML/JavaScript board game, audio playback, and layout. All phonetic symbols, voicing, place/manner classifications, minimal pairs/sets, and phonological rules were verified against <em>Roach (2009)</em>, the <em>IPA Handbook</em>, and <em>Ladefoged &amp; Johnson (2015)</em>.</p>
+            <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-[11px] text-slate-700 space-y-1">
+              <p class="font-extrabold text-[#0f2342]">💡 Why Host Online Instead of Google Drive Preview?</p>
+              <p>Google Drive's built-in file viewer sandboxes HTML files and blocks Web Speech audio. Upload your downloaded <code class="bg-white px-1 rounded">.html</code> file to <strong>app.netlify.com/drop</strong> (free, 10 seconds, no coding needed), paste the generated <code class="bg-white px-1 rounded">https://...netlify.app</code> link into the box on the left, and click <strong>Generate QR</strong> so anyone who scans it gets full pronunciation sound!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chronological Prompt History -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base sm:text-lg font-extrabold text-[#0f2342]">
+            3. Core Prompts Used From Start to Completion
+          </h3>
+          <span id="aiPromptCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
+            5 Core Prompts
+          </span>
+        </div>
+
+        <div id="aiPromptEditorPanel" class="hidden p-4 rounded-2xl bg-amber-50/80 border-2 border-amber-300 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs sm:text-sm font-extrabold text-[#0f2342]">Customize Your Prompt List</h4>
+            <button onclick="addNewAiPromptField()" class="px-3 py-1 rounded-lg bg-[#0f2342] text-white text-[11px] font-bold cursor-pointer">
+              + Add Prompt
+            </button>
+          </div>
+          <div id="aiPromptEditFields" class="space-y-2.5"></div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button onclick="toggleAiPromptEditor()" class="px-3.5 py-1.5 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">
+              Cancel
+            </button>
+            <button onclick="saveAiPromptEdits()" class="px-4 py-1.5 rounded-xl bg-[#0f2342] text-white text-xs font-bold cursor-pointer">
+              Save Prompts ✓
+            </button>
+          </div>
+        </div>
+
+        <div id="aiPromptLogContainer" class="space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ONBOARDING GUIDE & QR CODE MODAL                             -->
+  <!-- ===================================================================== -->
+  <div id="onboardingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-[#e4dac7] overflow-hidden modal-pop my-auto">
+      <div class="px-6 py-4 bg-gradient-to-r from-[#0f2342] to-[#1e3a6e] text-white flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">
+            EPPP 1 Welcome Guide
+          </span>
+          <h3 class="text-lg font-extrabold mt-1">How to Use This Digital Board Game</h3>
+        </div>
+        <button onclick="closeOnboardingModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-6 space-y-4 text-xs sm:text-sm text-slate-700">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center p-3.5 rounded-2xl bg-[#faf6ee] border border-[#e4dac7]">
+          <div class="sm:col-span-5 flex flex-col items-center">
+            <div id="modalQrBox" class="w-32 h-32 bg-white p-2 rounded-xl border border-slate-300 flex items-center justify-center overflow-hidden">
+              <!-- Live QR rendered by JS -->
+            </div>
+            <span id="modalQrCaption" class="text-[10px] font-semibold text-slate-600 mt-1.5 text-center break-all">
+              Ready for your web link
+            </span>
+          </div>
+          <div class="sm:col-span-7 space-y-2 text-xs">
+            <p class="font-extrabold text-[#0f2342]">📱 Mobile QR Access Setup</p>
+            <p class="text-slate-600 leading-relaxed">
+              Paste your hosted URL below to update this scannable QR code (and embed it when you click <strong>Download HTML + Bio</strong>):
+            </p>
+            <div class="flex gap-1.5">
+              <input id="modalQrUrlInput" type="url" placeholder="https://your-eppp1-game.netlify.app"
+                class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px]" />
+              <button onclick="updateLiveQrCodes('modal')"
+                class="px-3 py-1.5 rounded-lg bg-[#0f2342] text-white text-[11px] font-bold cursor-pointer">
+                Set QR
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <ol class="list-decimal list-inside space-y-2 leading-relaxed">
+          <li><strong>Roll the Die or Click Any Tile:</strong> Move across the 24-tile board covering Monophthongs, Diphthongs, Consonants, and Phonological Processes.</li>
+          <li><strong>Listen to Pronunciation Audio:</strong> Click any sound button (toggle <strong>Normal 1.0x</strong> or <strong>Slow 0.7x</strong> in the top bar).</li>
+          <li><strong>Follow the Post-Listening Action:</strong> Repeat each model aloud 3 times before answering the quick check.</li>
+          <li><strong>Complete Drills, Quiz &amp; Bio:</strong> Explore all tabs and export your completed HTML file with your Author &amp; Lecturer profile embedded.</li>
+        </ol>
+        <div class="pt-2 flex justify-end">
+          <button onclick="closeOnboardingModal()" class="px-5 py-2.5 rounded-2xl bg-[#0f2342] hover:bg-[#1e3a6e] text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+            Start Learning →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: BOARD TILE CHALLENGE, AUDIO, POST-LISTENING ACTION & QUIZ    -->
+  <!-- ===================================================================== -->
+  <div id="tileChallengeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-[#e4dac7] overflow-hidden modal-pop my-auto">
+      <div class="px-6 py-4 bg-gradient-to-r from-[#0f2342] to-[#1e3a6e] text-white flex items-center justify-between">
+        <div>
+          <span id="challengeTileTag" class="text-[11px] font-bold uppercase tracking-wider bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">
+            Tile #1 • Monophthong
+          </span>
+          <h3 id="challengeTileTitle" class="text-lg sm:text-xl font-extrabold mt-1">Challenge Title</h3>
+        </div>
+        <div id="challengeTileIpa" class="px-3.5 py-2 rounded-2xl bg-white/15 border border-white/25 text-lg sm:text-xl font-extrabold ipa-symbol">
+          /iː/
+        </div>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <!-- 1. Pronunciation Audio Playback -->
+        <div class="p-4 rounded-2xl bg-[#eaf3fb] border border-sky-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#0f2342]">
+              1. Listen to Pronunciation Model
+            </span>
+            <div id="challengeEqBars" class="hidden items-end gap-1 h-4">
+              <span class="w-1 bg-[#0f2342] rounded-full eq-bar"></span>
+              <span class="w-1 bg-[#0f2342] rounded-full eq-bar" style="animation-delay:0.15s"></span>
+              <span class="w-1 bg-[#0f2342] rounded-full eq-bar" style="animation-delay:0.3s"></span>
+            </div>
+          </div>
+
+          <div id="challengeAudioRow" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Audio buttons -->
+          </div>
+          <p id="challengeArticulationInfo" class="text-xs text-slate-700 mt-2.5 leading-relaxed">
+            <!-- Articulation notes -->
+          </p>
+        </div>
+
+        <!-- 2. Post-Listening Action Directive -->
+        <div class="p-4 rounded-2xl bg-[#faf6ee] border-2 border-amber-300">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-amber-900">
+            📌 2. Post-Listening Action Directive
+          </p>
+          <p id="challengePostActionText" class="text-xs sm:text-sm font-semibold text-slate-800 mt-1 leading-relaxed">
+            <!-- Directive -->
+          </p>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-600">Repeat aloud 3x, then confirm below:</span>
+            <button id="pronouncedAloudBtn" onclick="markPronouncedAloud()"
+              class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer disabled:opacity-50">
+              🎤 I Have Pronounced This Aloud (+10 XP)
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Quick Check Question -->
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-wider text-[#0f2342] mb-1.5">
+            3. Quick Concept &amp; Transcription Check (+15 XP)
+          </p>
+          <p id="challengeQuestionText" class="text-sm font-bold text-slate-900 mb-2.5">
+            <!-- Question -->
+          </p>
+          <div id="challengeOptionsList" class="space-y-2">
+            <!-- Options -->
+          </div>
+        </div>
+
+        <div id="challengeFeedbackBox" class="hidden p-3.5 rounded-2xl text-xs sm:text-sm font-medium border">
+          <!-- Feedback -->
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button id="challengeNextBtn" onclick="closeTileChallengeModal()"
+            class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#0f2342] hover:bg-[#1e3a6e] text-white font-extrabold text-sm transition cursor-pointer">
+            Continue Quest →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. MOTIVATIONAL QUOTES DATA
+    // -----------------------------------------------------------------------
+    const MOTIVATIONAL_QUOTES = [
+      {
+        quote: "“Clear pronunciation is not about erasing who you are—it is about giving your ideas effortless clarity so every listener hears your voice.”",
+        meta: "EPPP 1 Pronunciation Motivation • Focus on Intelligibility, Contrast & Rhythm"
+      },
+      {
+        quote: "“Every small shift in tongue height, lip rounding, or airflow brings your English speech closer to natural clarity.”",
+        meta: "Articulatory Phonetics Mindset • Practice Little & Often"
+      },
+      {
+        quote: "“Connected speech is where English comes alive: assimilation, elision, linking, aspiration, and weak forms turn isolated words into fluent rhythm.”",
+        meta: "Phonology in Action • Speak Naturally, Not Robotically"
+      },
+      {
+        quote: "“As a future English educator, understanding how sounds are produced and perceived empowers you to teach pronunciation with empathy and precision.”",
+        meta: "English Language Education • EPPP 1"
+      }
+    ];
+    let quotePointer = 0;
+
+    function cycleQuote() {
+      quotePointer = (quotePointer + 1) % MOTIVATIONAL_QUOTES.length;
+      document.getElementById("bannerQuoteText").textContent = MOTIVATIONAL_QUOTES[quotePointer].quote;
+      document.getElementById("bannerQuoteAuthor").textContent = "— " + MOTIVATIONAL_QUOTES[quotePointer].meta;
+    }
+
+    function renderSummaryQuotes() {
+      const grid = document.getElementById("summaryQuotesGrid");
+      grid.innerHTML = MOTIVATIONAL_QUOTES.map((q, idx) => `
+        <div class="p-4 rounded-2xl bg-[#faf6ee] border border-[#e4dac7]">
+          <span class="text-[11px] font-extrabold text-[#1e3a6e]">Motivation #${idx + 1}</span>
+          <p class="text-xs sm:text-sm font-bold text-[#0f2342] italic mt-1">${q.quote}</p>
+          <p class="text-[11px] text-slate-600 mt-1.5">${q.meta}</p>
+        </div>
+      `).join("");
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. COMPLETE PHONETICS & PHONOLOGY MODULE DATA
+    // -----------------------------------------------------------------------
+    const MODULE_DATA = {
+      monophthongs: [
+        {
+          title: "Short Monophthongs (7 Pure Short Vowels)",
+          subtitle: "Relatively brief vowel duration with relaxed (lax) tongue muscle tension. | ID: 7 vokal tunggal pendek dengan ketegangan otot lidah yang rileks (lax) dan durasi singkat.",
+          cards: [
+            { sym: "/ɪ/", word: "sit", ipa: "/sɪt/", contrast: "Minimal pair: sit /sɪt/ vs. seat /siːt/", notes: "High-front lax vowel; lips slightly spread; short duration. (ID: Vokal depan-tinggi pendek & rileks, seperti pada kata 'sit'.)", action: "After listening: Say 'sit - bit - ship' 3x briskly without stretching the vowel into /iː/." },
+            { sym: "/e/", word: "bed", ipa: "/bed/", contrast: "Minimal pair: bed /bed/ vs. bad /bæd/", notes: "Mid-front unrounded vowel with moderate jaw opening. (ID: Vokal depan-tengah pendek dengan bukaan rahang sedang, seperti pada 'bed'.)", action: "After listening: Say 'bed - red - pen' 3x with a relaxed mid-open jaw." },
+            { sym: "/æ/", word: "cat", ipa: "/kæt/", contrast: "Minimal pair: cat /kæt/ vs. cut /kʌt/", notes: "Near-open front unrounded vowel; lower jaw opening than /e/. (ID: Vokal depan agak terbuka; rahang dibuka lebih lebar dibanding /e/.)", action: "After listening: Open your jaw wider and say 'cat - black - map' 3x clearly." },
+            { sym: "/ʌ/", word: "cup", ipa: "/kʌp/", contrast: "Minimal pair: cup /kʌp/ vs. cap /kæp/", notes: "Short central-low unrounded vowel; neutral lip posture. (ID: Vokal tengah-rendah pendek dengan posisi bibir netral, seperti 'cup'.)", action: "After listening: Say 'cup - sun - love' 3x with a relaxed central tongue." },
+            { sym: "/ɒ/", word: "hot", ipa: "/hɒt/", contrast: "Minimal pair: hot /hɒt/ vs. hall /hɔːl/", notes: "Short open-back rounded vowel (standard British RP). (ID: Vokal belakang-terbuka pendek dengan bibir sedikit membulat.)", action: "After listening: Add light lip rounding and say 'hot - dog - clock' 3x." },
+            { sym: "/ʊ/", word: "book", ipa: "/bʊk/", contrast: "Minimal pair: book /bʊk/ vs. boot /buːt/", notes: "High-back lax rounded vowel; short and loose lip rounding. (ID: Vokal belakang-tinggi pendek & rileks dengan pembulatan bibir ringan.)", action: "After listening: Say 'book - good - look' 3x with short, relaxed lips." },
+            { sym: "/ə/", word: "about", ipa: "/əˈbaʊt/", contrast: "Unstressed schwa vowel", notes: "Mid-central neutral vowel occurring in unstressed syllables. (ID: Vokal netral 'schwa' di suku kata tak bertekanan, seperti huruf 'e' pada 'emas'.)", action: "After listening: Say 'about - banana - teacher' 3x while keeping /ə/ light and unstressed." }
+          ]
+        },
+        {
+          title: "Long Monophthongs (5 Pure Long Vowels /ː/)",
+          subtitle: "Sustained vowel duration marked with length diacritic /ː/ and firmer tongue posture. | ID: 5 vokal tunggal panjang (ditandai simbol /ː/) dengan posisi lidah lebih tegang (tense).",
+          cards: [
+            { sym: "/iː/", word: "see", ipa: "/siː/", contrast: "Minimal pair: sheep /ʃiːp/ vs. ship /ʃɪp/", notes: "High-front tense vowel; tongue raised close to hard palate; lips spread. (ID: Vokal depan-tinggi panjang dengan bibir melebar seperti tersenyum.)", action: "After listening: Hold a gentle smile posture and sustain 'see - sheep - green' 3x." },
+            { sym: "/ɑː/", word: "car", ipa: "/kɑː/", contrast: "Minimal pair: cart /kɑːt/ vs. cut /kʌt/", notes: "Long open-back unrounded vowel with wide pharynx/jaw opening. (ID: Vokal belakang-terbuka panjang dengan bukaan mulut lebar, seperti 'car'.)", action: "After listening: Open your mouth wide and say 'car - father - park' 3x." },
+            { sym: "/ɔː/", word: "law", ipa: "/lɔː/", contrast: "Minimal pair: caught /kɔːt/ vs. cot /kɒt/", notes: "Long mid-back rounded vowel with distinct lip rounding. (ID: Vokal belakang-tengah panjang dengan bibir membulat jelas, seperti 'law'.)", action: "After listening: Round your lips firmly and say 'law - door - saw' 3x." },
+            { sym: "/uː/", word: "too", ipa: "/tuː/", contrast: "Minimal pair: pool /puːl/ vs. pull /pʊl/", notes: "High-back tense rounded vowel; protruded, tightly rounded lips. (ID: Vokal belakang-tinggi panjang dengan bibir membulat rapat ke depan.)", action: "After listening: Push lips forward into a tight round shape and say 'too - food - moon' 3x." },
+            { sym: "/ɜː/", word: "bird", ipa: "/bɜːd/", contrast: "Minimal pair: bird /bɜːd/ vs. bed /bed/", notes: "Long mid-central unrounded vowel in stressed syllables. (ID: Vokal tengah panjang pada suku kata bertekanan, seperti pada 'bird'.)", action: "After listening: Say 'bird - learn - word' 3x with steady central tongue height." }
+          ]
+        }
+      ],
+      diphthongs: [
+        {
+          title: "Closing Diphthongs (5 Glides Toward /ɪ/ or /ʊ/)",
+          subtitle: "Smooth tongue movement from a more open vowel position to a closer/higher vowel target within one syllable. | ID: 5 diftong luncuran menutup dari vokal terbuka menuju vokal tinggi /ɪ/ atau /ʊ/ dalam satu suku kata.",
+          cards: [
+            { sym: "/eɪ/", word: "day", ipa: "/deɪ/", contrast: "Minimal pair: late /leɪt/ vs. let /let/", notes: "Glides from mid-front /e/ upward toward /ɪ/. (ID: Meluncur mulus dari /e/ naik ke arah /ɪ/, seperti pada 'day'.)", action: "After listening: Glide smoothly upward on 'day - rain - make' 3x rather than keeping a flat /e/." },
+            { sym: "/aɪ/", word: "my", ipa: "/maɪ/", contrast: "Minimal pair: buy /baɪ/ vs. boy /bɔɪ/", notes: "Wide glide starting open and rising toward /ɪ/. (ID: Luncuran lebar dari vokal terbuka naik ke /ɪ/, seperti 'my'.)", action: "After listening: Say 'my - sky - time' 3x with a clear upward glide." },
+            { sym: "/ɔɪ/", word: "boy", ipa: "/bɔɪ/", contrast: "Minimal pair: toy /tɔɪ/ vs. tie /taɪ/", notes: "Glides from rounded back /ɔ/ toward spread/high /ɪ/. (ID: Meluncur dari /ɔ/ bibir bulat menuju /ɪ/ bibir melebar, seperti 'boy'.)", action: "After listening: Shift lips from rounded to wider on 'boy - coin - voice' 3x." },
+            { sym: "/əʊ/", word: "go", ipa: "/ɡəʊ/", contrast: "Minimal pair: coat /kəʊt/ vs. caught /kɔːt/", notes: "Glides from neutral /ə/ toward rounded /ʊ/. (ID: Meluncur dari vokal netral /ə/ menuju bibir bulat /ʊ/, seperti 'go'.)", action: "After listening: Start neutral and round your lips at the end of 'go - home - boat' 3x." },
+            { sym: "/aʊ/", word: "now", ipa: "/naʊ/", contrast: "Minimal pair: loud /laʊd/ vs. load /ləʊd/", notes: "Wide glide starting open and closing with lip rounding toward /ʊ/. (ID: Luncuran dari vokal terbuka menuju bibir membulat /ʊ/, seperti 'now'.)", action: "After listening: Say 'now - house - brown cow' 3x with full jaw-to-lip movement." }
+          ]
+        },
+        {
+          title: "Centering Diphthongs (3 Glides Toward /ə/)",
+          subtitle: "Tongue glides from a peripheral vowel position inward toward central schwa /ə/. | ID: 3 diftong pemusatan yang meluncur dari vokal tepi menuju vokal tengah netral /ə/.",
+          cards: [
+            { sym: "/ɪə/", word: "near", ipa: "/nɪə/", contrast: "Minimal pair: here /hɪə/ vs. hair /heə/", notes: "Glides from high-front /ɪ/ to central /ə/. (ID: Meluncur dari /ɪ/ ke arah vokal netral /ə/, seperti 'near'.)", action: "After listening: Say 'near - here - clear' 3x with a soft schwa ending." },
+            { sym: "/eə/", word: "hair", ipa: "/heə/", contrast: "Minimal pair: bear /beə/ vs. beer /bɪə/", notes: "Glides from front /e/ toward central /ə/. (ID: Meluncur dari /e/ ke arah vokal tengah /ə/, seperti 'hair'.)", action: "After listening: Contrast 'hair /heə/' vs. 'here /hɪə/' 3x." },
+            { sym: "/ʊə/", word: "tour", ipa: "/tʊə/", contrast: "Minimal pair: poor /pʊə/ vs. pour /pɔː/", notes: "Glides from high-back rounded /ʊ/ toward /ə/. (ID: Meluncur dari /ʊ/ ke arah /ə/, seperti 'tour'.)", action: "After listening: Say 'tour - pure - cure' 3x smoothly." }
+          ]
+        }
+      ],
+      consonants: [
+        {
+          title: "1. Plosives / Stops (6 Consonants: /p, b, t, d, k, g/)",
+          subtitle: "Manner: Complete airflow blockage & burst release • Place: Bilabial, Alveolar, Velar • Voicing: Voiceless vs. Voiced. | ID: Konsonan letup—aliran udara ditahan penuh lalu dilepaskan.",
+          cards: [
+            { sym: "/p/ vs. /b/", word: "pen / ben", ipa: "/pen/ • /ben/", contrast: "Place: Bilabial • Manner: Plosive • Voicing: /p/ Voiceless, /b/ Voiced", notes: "Both lips seal completely and burst open; vocal folds vibrate only for voiced /b/. (ID: Dua bibir bertemu rapat; /p/ tak bersuara, /b/ bersuara/bergetar di pita suara.)", action: "After listening: Touch your throat and contrast voiceless 'pen - pack' vs. voiced 'ben - back' 3x." },
+            { sym: "/t/ vs. /d/", word: "ten / den", ipa: "/ten/ • /den/", contrast: "Place: Alveolar • Manner: Plosive • Voicing: /t/ Voiceless, /d/ Voiced", notes: "Tongue tip blocks airflow at the alveolar ridge; /t/ is voiceless and /d/ is voiced. (ID: Ujung lidah menyentuh gusi atas; /t/ tak bersuara, /d/ bersuara.)", action: "After listening: Contrast voiceless 'ten - time' vs. voiced 'den - dime' 3x with crisp alveolar release." },
+            { sym: "/k/ vs. /g/", word: "coat / goat", ipa: "/kəʊt/ • /ɡəʊt/", contrast: "Place: Velar • Manner: Plosive • Voicing: /k/ Voiceless, /g/ Voiced", notes: "Back of tongue contacts the soft palate (velum); /k/ is voiceless and /g/ is voiced. (ID: Pangkal lidah menyentuh langit-langit lunak; /k/ tak bersuara, /g/ bersuara.)", action: "After listening: Contrast voiceless 'coat - cold' vs. voiced 'goat - gold' 3x." }
+          ]
+        },
+        {
+          title: "2. Fricatives (9 Consonants: /f, v, θ, ð, s, z, ʃ, ʒ, h/)",
+          subtitle: "Manner: Narrow constriction causing turbulent friction • Place: Labiodental, Dental, Alveolar, Post-alveolar, Glottal. | ID: Konsonan geser—udara keluar melalui celah sempit sehingga menimbulkan gesekan.",
+          cards: [
+            { sym: "/f/ vs. /v/", word: "fan / van", ipa: "/fæn/ • /væn/", contrast: "Place: Labiodental • Manner: Fricative • Voicing: /f/ Voiceless, /v/ Voiced", notes: "Upper teeth rest lightly on lower lip; continuous friction without (/f/) or with (/v/) vocal fold vibration. (ID: Gigi atas menyentuh bibir bawah; /f/ tak bersuara, /v/ bersuara.)", action: "After listening: Contrast voiceless 'fan - fine' vs. voiced 'van - vine' 3x." },
+            { sym: "/θ/ vs. /ð/", word: "think / this", ipa: "/θɪŋk/ • /ðɪs/", contrast: "Place: Dental • Manner: Fricative • Voicing: /θ/ Voiceless, /ð/ Voiced", notes: "Tongue tip sits lightly between upper and lower teeth; /θ/ is voiceless and /ð/ is voiced. (ID: Ujung lidah di antara gigi atas & bawah; /θ/ tak bersuara, /ð/ bersuara.)", action: "After listening: Keep tongue tip lightly between teeth and contrast 'think - three' vs. 'this - mother' 3x." },
+            { sym: "/s/ vs. /z/", word: "sip / zip", ipa: "/sɪp/ • /zɪp/", contrast: "Place: Alveolar • Manner: Fricative • Voicing: /s/ Voiceless, /z/ Voiced", notes: "Narrow air channel at the alveolar ridge; feel vocal cord buzz on voiced /z/. (ID: Gesekan di gusi atas; /s/ mendesis tak bersuara, /z/ mendengung bersuara.)", action: "After listening: Feel the buzz on /z/ while alternating 'sip - zip - seal - zeal' 3x." },
+            { sym: "/ʃ/ vs. /ʒ/", word: "ship / vision", ipa: "/ʃɪp/ • /ˈvɪʒn/", contrast: "Place: Post-alveolar • Manner: Fricative • Voicing: /ʃ/ Voiceless, /ʒ/ Voiced", notes: "Tongue blade rises just behind the alveolar ridge with rounded lips; /ʃ/ voiceless, /ʒ/ voiced. (ID: Lidah sedikit di belakang gusi atas; /ʃ/ seperti 'sy', /ʒ/ versi bersuaranya.)", action: "After listening: Contrast voiceless 'ship - shop' vs. voiced 'vision - measure' 3x." },
+            { sym: "/h/", word: "hat / ahead", ipa: "/hæt/ • /əˈhed/", contrast: "Place: Glottal • Manner: Fricative • Voicing: Voiceless", notes: "Turbulent airflow passes through an open glottis before the following vowel posture. (ID: Gesekan udara dari celah pita suara/glotis, tak bersuara.)", action: "After listening: Say 'hat - house - ahead' 3x with a gentle, unforced glottal breath." }
+          ]
+        },
+        {
+          title: "3. Affricates (2 Consonants: /tʃ, dʒ/) & Nasals (3 Consonants: /m, n, ŋ/)",
+          subtitle: "Affricates combine plosive closure + fricative release; Nasals lower the velum so air exits through the nose. | ID: Afrikat (gabungan letup + geser) & Nasal (udara keluar lewat rongga hidung).",
+          cards: [
+            { sym: "/tʃ/ vs. /dʒ/", word: "cheap / jeep", ipa: "/tʃiːp/ • /dʒiːp/", contrast: "Place: Post-alveolar • Manner: Affricate • Voicing: /tʃ/ Voiceless, /dʒ/ Voiced", notes: "Complete stop followed immediately by fricative release; /tʃ/ is voiceless and /dʒ/ is voiced. (ID: /tʃ/ mirip bunyi 'c' tak bersuara, /dʒ/ mirip 'j' bersuara.)", action: "After listening: Contrast voiceless 'cheap - church' vs. voiced 'jeep - judge' 3x." },
+            { sym: "/m/ & /n/", word: "map / nap", ipa: "/mæp/ • /næp/", contrast: "Place: Bilabial /m/, Alveolar /n/ • Manner: Nasal • Voicing: Both Voiced", notes: "Oral closure at the lips (/m/) or alveolar ridge (/n/) with lowered velum; all English nasals are voiced. (ID: Konsonan sengau bersuara melalui hidung dengan penutupan di bibir /m/ atau gusi /n/.)", action: "After listening: Hum /m/ and /n/ and say 'map - nap - moon - noon' 3x." },
+            { sym: "/ŋ/", word: "sing / singer", ipa: "/sɪŋ/ • /ˈsɪŋə/", contrast: "Place: Velar • Manner: Nasal • Voicing: Voiced", notes: "Back of tongue seals against the velum while air resonates through the nasal cavity. (ID: Konsonan sengau langit-langit lunak bersuara, seperti bunyi 'ng'.)", action: "After listening: Say 'sing - song - ringing' 3x without adding an extra /g/ burst." }
+          ]
+        },
+        {
+          title: "4. Approximants & Lateral Approximant (4 Consonants: /l, r, j, w/)",
+          subtitle: "Manner: Open vocal tract narrowing without turbulent friction • Voicing: All 4 are Voiced. | ID: Konsonan hampiran bersuara tanpa hambatan gesekan kuat.",
+          cards: [
+            { sym: "/l/", word: "light / feel", ipa: "/laɪt/ • /fiːl/", contrast: "Place: Alveolar • Manner: Lateral Approximant • Voicing: Voiced", notes: "Tongue tip touches alveolar ridge while voiced air flows laterally along the sides of the tongue. (ID: Hampiran samping bersuara; udara mengalir lewat sisi kanan-kiri lidah.)", action: "After listening: Contrast clear /l/ in 'light - look' and dark [ɫ] in 'feel - ball' 3x." },
+            { sym: "/r/", word: "red / right", ipa: "/red/ • /raɪt/", contrast: "Place: Post-alveolar • Manner: Approximant • Voicing: Voiced", notes: "Tongue tip curls slightly upward behind the alveolar ridge without touching it. (ID: Ujung lidah melengkung ke belakang gusi atas tanpa menyentuhnya, bersuara.)", action: "After listening: Say 'red - rain - around' 3x with smooth post-alveolar approximation." },
+            { sym: "/j/ & /w/", word: "yes / wet", ipa: "/jes/ • /wet/", contrast: "Place: Palatal /j/, Labio-velar /w/ • Manner: Approximant • Voicing: Both Voiced", notes: "Semi-vowel glides: /j/ raises tongue body toward hard palate; /w/ rounds lips while raising tongue back. (ID: Semi-vokal bersuara: /j/ seperti 'y' pada 'yes', /w/ seperti 'w' pada 'wet'.)", action: "After listening: Contrast 'yes - yellow' (/j/) and 'wet - window' (/w/) 3x." }
+          ]
+        }
+      ],
+      processes: [
+        {
+          title: "5 Core Phonological Processes in Connected Speech",
+          subtitle: "Systematic sound changes that occur when vowels and consonants interact in natural spoken English. | ID: 5 proses fonologis perubahan bunyi secara sistematis dalam ujaran bersambung.",
+          cards: [
+            { sym: "1. Assimilation", word: "ten bikes", ipa: "/tem baɪks/ • good boy /ɡʊb bɔɪ/", contrast: "Anticipatory Place Assimilation", notes: "Alveolar /n/ or /d/ changes to bilabial /m/ or /b/ to match the following bilabial consonant /b, p, m/. (ID: Asimilasi—bunyi menyesuaikan tempat artikulasi dengan bunyi di sebelahnya.)", action: "After listening: Speak 'ten bikes' and 'good boy' smoothly 3x without pausing between words." },
+            { sym: "2. Elision", word: "next day", ipa: "/neks deɪ/ • last week /lɑːs wiːk/", contrast: "Consonant Cluster Omission", notes: "Alveolar plosive /t/ or /d/ is omitted between two consonants to simplify articulation. (ID: Elisi—pelesapan bunyi konsonan di tengah gugus konsonan agar pelafalan lebih lancar.)", action: "After listening: Speak 'next day' and 'last week' naturally 3x." },
+            { sym: "3. Linking /r/", word: "far away", ipa: "/fɑːr əˈweɪ/ • here it is /hɪər ɪt ɪz/", contrast: "Intervocalic Word-Boundary Linking", notes: "Word-final orthographic 'r' is pronounced when followed immediately by a vowel-initial word. (ID: Peluluhan/penyambungan bunyi /r/ di akhir kata saat bertemu kata berawalan vokal.)", action: "After listening: Link 'far away' and 'for ever' smoothly 3x." },
+            { sym: "4. Aspiration", word: "pin vs. spin", ipa: "[pʰɪn] vs. [spɪn]", contrast: "Allophonic Voiceless Stop Aspiration", notes: "Voiceless stops /p, t, k/ carry a burst of air [ʰ] in stressed syllable-initial position, lost after /s/. (ID: Aspirasi—hembusan napas [ʰ] pada /p, t, k/ di awal suku kata bertekanan.)", action: "After listening: Hold a tissue near your lips and say 'pin - top - cat' vs. 'spin - stop - scat' 3x." },
+            { sym: "5. Vowel Reduction", word: "banana", ipa: "/bəˈnɑːnə/ • can /kən/", contrast: "Weak Forms & Schwa /ə/", notes: "Unstressed syllables and weak function words reduce to neutral schwa /ə/. (ID: Reduksi vokal—vokal pada suku kata tak bertekanan melemah menjadi bunyi netral /ə/.)", action: "After listening: Say 'I can go to school' (/aɪ kən ɡəʊ tə skuːl/) 3x with natural weak forms." }
+          ]
+        }
+      ],
+      minimalpairs: [
+        {
+          title: "1. Minimal Sets (3+ Words Differing by One Phoneme in the Same Position)",
+          subtitle: "A minimal set extends a minimal pair to a group of three or more words contrasting a single phoneme slot. | ID: Kelompok 3 kata atau lebih yang hanya berbeda 1 bunyi pada posisi yang sama.",
+          cards: [
+            { sym: "Vowel Set (Medial)", word: "pit • pet • pat • put • putt • pot", ipa: "/pɪt/ • /pet/ • /pæt/ • /pʊt/ • /pʌt/ • /pɒt/", contrast: "Minimal Set: 6 monophthongs in /p_t/ frame", notes: "Keeping initial /p/ and final /t/ identical proves that /ɪ, e, æ, ʊ, ʌ, ɒ/ are distinct phonemes. (ID: Keenam kata ini hanya berbeda pada vokal tengahnya sehingga membuktikan tiap vokal adalah fonem berbeda.)", action: "After listening: Read the entire set 'pit - pet - pat - put - putt - pot' 3x clearly." },
+            { sym: "Diphthong Set (Final)", word: "bay • buy • boy • bow • bough", ipa: "/beɪ/ • /baɪ/ • /bɔɪ/ • /bəʊ/ • /baʊ/", contrast: "Minimal Set: 5 closing diphthongs in /b_/ frame", notes: "All five words share initial /b/ and differ solely by their closing diphthong glide. (ID: Kelima kata diawali /b/ dan hanya dibedakan oleh diftong penutupnya.)", action: "After listening: Speak 'bay - buy - boy - bow - bough' 3x with distinct vowel glides." },
+            { sym: "Consonant Set (Initial)", word: "pin • bin • tin • din • kin • sin", ipa: "/pɪn/ • /bɪn/ • /tɪn/ • /dɪn/ • /kɪn/ • /sɪn/", contrast: "Minimal Set: Voicing, Place & Manner in /_ɪn/", notes: "Demonstrates how changing voicing (/p/ vs. /b/), place (bilabial, alveolar, velar), or manner (plosive vs. fricative /s/) creates new words. (ID: Menunjukkan perubahan voicing, place, dan manner pada konsonan awal mengubah makna kata.)", action: "After listening: Contrast 'pin - bin - tin - din - kin - sin' aloud 3x." },
+            { sym: "Consonant Set (Final)", word: "ban • bad • bag • back • bath", ipa: "/bæn/ • /bæd/ • /bæɡ/ • /bæk/ • /bɑːθ/", contrast: "Minimal Set: Nasal, Plosive & Fricative codas", notes: "Contrasts final alveolar nasal /n/, voiced stops /d, ɡ/, and voiceless stop /k/. (ID: Membandingkan perbedaan konsonan akhir pada kata 'ban - bad - bag - back'.)", action: "After listening: Pronounce 'ban - bad - bag - back' 3x with crisp final consonants." }
+          ]
+        },
+        {
+          title: "2. Monophthong & Diphthong Minimal Pairs (2-Word Contrasts)",
+          subtitle: "Pairs of words differing by only one vowel sound, changing lexical meaning. | ID: Pasangan dua kata yang hanya berbeda satu bunyi vokal sehingga maknanya berubah.",
+          cards: [
+            { sym: "/iː/ vs. /ɪ/", word: "sheep vs. ship", ipa: "/ʃiːp/ vs. /ʃɪp/", contrast: "Long tense /iː/ vs. Short lax /ɪ/", notes: "Sustained spread vowel in 'sheep' vs. brief, relaxed vowel in 'ship'. (ID: 'Sheep' = domba dengan /iː/ panjang; 'ship' = kapal dengan /ɪ/ pendek.)", action: "After listening: Alternate 'sheep - ship - sheep - ship' 3x while keeping 'ship' crisp and short." },
+            { sym: "/e/ vs. /æ/", word: "bed vs. bad", ipa: "/bed/ vs. /bæd/", contrast: "Mid-front /e/ vs. Near-open front /æ/", notes: "Drop the jaw wider on 'bad' /bæd/ than on 'bed' /bed/. (ID: 'Bed' = tempat tidur; 'bad' = buruk dengan bukaan rahang lebih lebar.)", action: "After listening: Contrast 'bed - bad - pen - pan' 3x with clear jaw opening." },
+            { sym: "/ʌ/ vs. /ɑː/", word: "cut vs. cart", ipa: "/kʌt/ vs. /kɑːt/", contrast: "Short central /ʌ/ vs. Long open-back /ɑː/", notes: "'Cut' is short and central; 'cart' is longer and deeper in the back. (ID: 'Cut' = memotong /ʌ/ pendek; 'cart' = gerobak /ɑː/ panjang.)", action: "After listening: Contrast 'cut - cart - hut - heart' 3x." },
+            { sym: "/ʊ/ vs. /uː/", word: "pull vs. pool", ipa: "/pʊl/ vs. /puːl/", contrast: "Short lax /ʊ/ vs. Long tense rounded /uː/", notes: "'Pull' has loose short lip rounding; 'pool' holds tighter, longer lip rounding. (ID: 'Pull' = menarik /ʊ/ pendek; 'pool' = kolam /uː/ panjang.)", action: "After listening: Contrast 'pull - pool - full - fool' 3x." },
+            { sym: "/eɪ/ vs. /e/", word: "late vs. let", ipa: "/leɪt/ vs. /let/", contrast: "Closing diphthong /eɪ/ vs. Pure monophthong /e/", notes: "'Late' glides upward toward /ɪ/; 'let' stays a single pure vowel. (ID: 'Late' = terlambat memakai diftong /eɪ/; 'let' = membiarkan memakai monoftong /e/.)", action: "After listening: Contrast 'late - let - date - debt' 3x." },
+            { sym: "/ɪə/ vs. /eə/", word: "beer vs. bear", ipa: "/bɪə/ vs. /beə/", contrast: "High-front-to-/ə/ glide vs. Mid-front-to-/ə/ glide", notes: "'Beer' starts higher than 'bear' before gliding to central schwa /ə/. (ID: 'Beer' diawali /ɪ/ lebih tinggi dibanding 'bear' yang diawali /e/.)", action: "After listening: Contrast 'beer - bear - here - hair' 3x." }
+          ]
+        },
+        {
+          title: "3. Consonant Minimal Pairs (Voicing, Place & Manner Contrasts)",
+          subtitle: "Pairs of words differing by a single consonant feature. | ID: Pasangan dua kata yang dibedakan oleh satu ciri konsonan (voicing, place, atau manner).",
+          cards: [
+            { sym: "/p/ vs. /b/", word: "pen vs. ben", ipa: "/pen/ vs. /ben/", contrast: "Voicing Contrast: Voiceless /p/ vs. Voiced /b/", notes: "Both are bilabial plosives; only vocal fold vibration distinguishes 'ben' from 'pen'. (ID: Perbedaan voicing: /p/ tak bersuara vs. /b/ bersuara.)", action: "After listening: Touch your throat and contrast 'pen - ben - pack - back' 3x." },
+            { sym: "/θ/ vs. /ð/", word: "thigh vs. thy", ipa: "/θaɪ/ vs. /ðaɪ/", contrast: "Voicing Contrast: Voiceless dental /θ/ vs. Voiced /ð/", notes: "Same dental place and fricative manner; /ð/ vibrates the vocal folds. (ID: Perbedaan voicing pada frikatif dental: /θ/ tak bersuara vs. /ð/ bersuara.)", action: "After listening: Contrast 'thigh - thy - ether - either' 3x." },
+            { sym: "/f/ vs. /v/", word: "fan vs. van", ipa: "/fæn/ vs. /væn/", contrast: "Voicing Contrast: Voiceless /f/ vs. Voiced /v/", notes: "Labiodental fricatives distinguished purely by vocal fold voicing. (ID: Perbedaan voicing pada frikatif labiodental: /f/ tak bersuara vs. /v/ bersuara.)", action: "After listening: Contrast 'fan - van - ferry - very' 3x." },
+            { sym: "/s/ vs. /ʃ/", word: "sip vs. ship", ipa: "/sɪp/ vs. /ʃɪp/", contrast: "Place Contrast: Alveolar /s/ vs. Post-alveolar /ʃ/", notes: "Both are voiceless fricatives; the tongue shifts backward from alveolar to post-alveolar. (ID: Perbedaan tempat artikulasi: /s/ di gusi atas vs. /ʃ/ sedikit di belakang gusi.)", action: "After listening: Contrast 'sip - ship - Sue - shoe' 3x." },
+            { sym: "/t/ vs. /s/", word: "tin vs. sin", ipa: "/tɪn/ vs. /sɪn/", contrast: "Manner Contrast: Alveolar plosive /t/ vs. Fricative /s/", notes: "Both share voiceless alveolar articulation; 'tin' blocks airflow while 'sin' creates friction. (ID: Perbedaan cara artikulasi: /t/ letup vs. /s/ geser.)", action: "After listening: Contrast 'tin - sin - tie - sigh' 3x." },
+            { sym: "/n/ vs. /ŋ/", word: "sin vs. sing", ipa: "/sɪn/ vs. /sɪŋ/", contrast: "Place Contrast: Alveolar nasal /n/ vs. Velar nasal /ŋ/", notes: "Tongue tip touches alveolar ridge for /n/; back of tongue rises to velum for /ŋ/. (ID: Perbedaan tempat artikulasi nasal: /n/ di gusi vs. /ŋ/ di langit-langit lunak.)", action: "After listening: Contrast 'sin - sing - ran - rang' 3x." }
+          ]
+        }
+      ],
+      definitions: [
+        {
+          title: "Core Phonetics & Phonology Definitions (English + Indonesian Explanation)",
+          subtitle: "Clear academic definitions in English accompanied by concise Indonesian notes for faster comprehension. | ID: Definisi konsep inti Fonetik & Fonologi beserta penjelasan bahasa Indonesia.",
+          cards: [
+            { sym: "Phonetics & Phonology", word: "Sound Production & Sound Systems", ipa: "/fəˈnetɪks ənd fəˈnɒlədʒi/", contrast: "Voicing • Place • Manner", notes: "Phonetics studies the physical articulation of speech sounds; Phonology studies how sounds function systematically to create meaning contrasts. | ID: Fonetik mempelajari cara fisik bunyi ujaran dihasilkan (organ ucap), sedangkan Fonologi mempelajari sistem dan pola fungsi bunyi untuk membedakan makna.", action: "After listening: Say 'Voicing, Place, and Manner of Articulation' aloud 2x." },
+            { sym: "Monophthong & Diphthong", word: "Pure Vowels vs. Gliding Vowels", ipa: "/ˈmɒnəfθɒŋ/ • /ˈdɪfθɒŋ/", contrast: "12 Monophthongs • 8 Diphthongs", notes: "A monophthong is a pure single vowel with steady tongue position; a diphthong glides smoothly from one vowel quality to another within a single syllable. | ID: Monoftong adalah vokal tunggal murni dengan posisi lidah tetap, sedangkan diftong adalah vokal rangkap yang meluncur dari satu bunyi vokal ke vokal lain dalam satu suku kata.", action: "After listening: Contrast pure /e/ in 'let' with gliding /eɪ/ in 'late' aloud 3x." },
+            { sym: "Consonant", word: "Obstructed Vocal Tract Airflow", ipa: "/ˈkɒnsənənt/", contrast: "24 English Consonants", notes: "A speech sound articulated with complete or partial closure of the vocal tract, classified by voicing, place, and manner of articulation. | ID: Konsonan adalah bunyi ujaran yang dihasilkan dengan menghambat aliran udara sebagian atau seluruhnya pada saluran suara, diklasifikasikan berdasarkan voicing, place, dan manner.", action: "After listening: Pronounce /p, b, θ, ð, ʃ, ŋ/ clearly aloud." },
+            { sym: "Voiced vs. Voiceless", word: "Vocal Fold Vibration", ipa: "/vɔɪst/ vs. /ˈvɔɪsləs/", contrast: "Laryngeal Vibration Check", notes: "Voiced sounds (/b, d, g, v, ð, z, ʒ, dʒ, m, n, ŋ, l, r, j, w/ and all vowels) involve vocal fold vibration; voiceless sounds (/p, t, k, f, θ, s, ʃ, tʃ, h/) do not. | ID: Voiced (bersuara) berarti pita suara bergetar saat bunyi diucapkan, sedangkan Voiceless (tak bersuara) berarti pita suara tidak bergetar.", action: "After listening: Place fingers on your larynx and feel vibration on /z/ vs. no vibration on /s/." },
+            { sym: "Place & Manner", word: "Articulator Location & Airflow", ipa: "/pleɪs ənd ˈmænə/", contrast: "Bilabial–Glottal • Plosive–Approximant", notes: "Place of articulation identifies where constriction occurs (bilabial to glottal); Manner describes how airflow is modified (plosive, fricative, affricate, nasal, approximant). | ID: Place of articulation adalah titik/tempat bertemunya alat ucap (seperti dua bibir/bilabial, gusi/alveolar), sedangkan Manner of articulation adalah cara aliran udara dimodifikasi (letup/plosive, geser/fricative, sengau/nasal, dll.).", action: "After listening: Name three places (bilabial, alveolar, velar) and three manners (plosive, fricative, nasal)." },
+            { sym: "Minimal Pair", word: "2-Word Single-Phoneme Contrast", ipa: "/ˈmɪnɪml peə/", contrast: "2 words, 1 sound apart", notes: "Two words identical in every segment except one phoneme in the same position, resulting in different meanings (e.g., 'ship' /ʃɪp/ vs. 'sheep' /ʃiːp/). | ID: Minimal pair adalah pasangan dua kata yang susunan bunyinya identik kecuali satu fonem pada posisi yang sama dan memiliki arti berbeda (contoh: 'ship' vs 'sheep').", action: "After listening: Say 'ship' and 'sheep' aloud 3x and listen for the single-phoneme contrast." },
+            { sym: "Minimal Set", word: "Group of 3+ Contrasting Words", ipa: "/ˈmɪnɪml set/", contrast: "3+ words, same frame", notes: "A group of three or more words that differ from each other by only one phoneme in the same position (e.g., 'pit – pet – pat – put – putt – pot'). | ID: Minimal set adalah kelompok tiga kata atau lebih yang masing-masing hanya berbeda satu fonem pada posisi yang sama (contoh: 'pit – pet – pat – put – putt – pot').", action: "After listening: Say 'pit - pet - pat - put - putt - pot' aloud 3x." },
+            { sym: "Phonological Process", word: "Connected Speech Sound Change", ipa: "/ˌfəʊnəˈlɒdʒɪkl ˈprəʊses/", contrast: "Assimilation, Elision, Linking, Aspiration, Reduction", notes: "Systematic sound adjustments that occur when sounds interact in real speech—including assimilation, elision, linking /r/, aspiration, and vowel reduction. | ID: Proses fonologis adalah perubahan bunyi secara sistematis ketika bunyi saling berinteraksi dalam percakapan nyata, seperti asimilasi, elisi, linking /r/, aspirasi, dan reduksi vokal.", action: "After listening: Say 'ten bikes' (/tem baɪks/) aloud 3x to hear connected speech in action." }
+          ]
+        }
+      ]
+    };
+
+    // -----------------------------------------------------------------------
+    // 3. 24-TILE INTEGRATED BOARD GAME DATA
+    // -----------------------------------------------------------------------
+    const GAME_TILES = [
+      { id: 0, kind: "start", tag: "START", ipa: "START", title: "EPPP 1 Quest Start", sub: "Begin Journey", audio: [{ label: "English Phonetics and Phonology", speak: "English Phonetics and Phonology", ipa: "/ˈɪŋɡlɪʃ fəˈnetɪks ənd fəˈnɒlədʒi/" }], art: "This 24-tile board integrates 12 monophthongs, 8 diphthongs, 24 consonants, and 5 phonological processes.", postAction: "Listen to the course title, then say 'English Phonetics and Phonology' aloud 2 times with clear stress.", q: "Which four areas are integrated across this EPPP 1 quest?", opts: ["Monophthongs, Diphthongs, Consonants & Phonological Processes", "Spelling rules only", "Verb tense tables only"], ans: 0, exp: "All four core areas work together to explain how English sounds are formed and connected in speech." },
+      { id: 1, kind: "monophthong", tag: "Monophthong", ipa: "/iː/ vs /ɪ/", title: "Tense vs. Lax Front Vowels", sub: "sheep / ship", audio: [{ label: "sheep", speak: "sheep", ipa: "/ʃiːp/" }, { label: "ship", speak: "ship", ipa: "/ʃɪp/" }], art: "/iː/ is long and tense; /ɪ/ is short and lax.", postAction: "Listen twice, then contrast 'sheep' (long spread) vs. 'ship' (short lax) aloud 3 times.", q: "Which IPA transcription matches 'ship'?", opts: ["/ʃiːp/", "/ʃɪp/", "/ʃep/"], ans: 1, exp: "'Ship' has short lax /ɪ/ (/ʃɪp/), whereas 'sheep' has long /iː/ (/ʃiːp/)." },
+      { id: 2, kind: "consonant", tag: "Consonant", ipa: "/θ/ vs /ð/", title: "Dental Fricatives", sub: "think / this", audio: [{ label: "think", speak: "think", ipa: "/θɪŋk/" }, { label: "this", speak: "this", ipa: "/ðɪs/" }], art: "Tongue tip sits lightly between upper and lower teeth; /θ/ is voiceless and /ð/ is voiced.", postAction: "Listen, place tongue tip lightly between teeth, and say 'think - three - this - mother' aloud 3 times.", q: "How do /θ/ and /ð/ differ in voicing?", opts: ["/θ/ is voiceless and /ð/ is voiced", "Both are voiceless stops", "Both are nasal consonants"], ans: 0, exp: "/θ/ has no vocal cord vibration; /ð/ is voiced." },
+      { id: 3, kind: "diphthong", tag: "Diphthong", ipa: "/eɪ/", title: "Closing Diphthong Glide", sub: "day • rain", audio: [{ label: "day", speak: "day", ipa: "/deɪ/" }, { label: "rain", speak: "rain", ipa: "/reɪn/" }], art: "Tongue glides upward from mid-front toward /ɪ/ within one syllable.", postAction: "Listen, then glide smoothly on 'day - rain - late' aloud 3 times.", q: "Which word contains the diphthong /eɪ/?", opts: ["let /let/", "late /leɪt/", "cat /kæt/"], ans: 1, exp: "'Late' is transcribed /leɪt/ with closing diphthong /eɪ/." },
+      { id: 4, kind: "process", tag: "Phon. Process", ipa: "Assimilation", title: "Place Assimilation", sub: "ten bikes → /tem baɪks/", audio: [{ label: "ten bikes", speak: "ten bikes", ipa: "/tem baɪks/" }, { label: "good boy", speak: "good boy", ipa: "/ɡʊb bɔɪ/" }], art: "Alveolar /n/ shifts to bilabial /m/ before bilabial /b/.", postAction: "Listen and say 'ten bikes' and 'good boy' smoothly 3 times in connected speech.", q: "Why does 'ten bikes' often sound like /tem baɪks/?", opts: ["Place assimilation (/n/ adapts to bilabial /b/)", "Vowel reduction to /ə/", "Glottal aspiration"], ans: 0, exp: "Anticipatory place assimilation changes /n/ to bilabial /m/ before /b/." },
+      { id: 5, kind: "monophthong", tag: "Monophthong", ipa: "/æ/ vs /e/", title: "Front Vowel Height Contrast", sub: "bad / bed", audio: [{ label: "bad", speak: "bad", ipa: "/bæd/" }, { label: "bed", speak: "bed", ipa: "/bed/" }], art: "/æ/ requires a lower, wider jaw opening than mid-front /e/.", postAction: "Listen and contrast 'bad' (wider open) vs. 'bed' (mid open) aloud 3 times.", q: "Which vowel has the lower tongue height / wider opening?", opts: ["/æ/ in 'bad'", "/e/ in 'bed'", "/ɪ/ in 'sit'"], ans: 0, exp: "/æ/ is a near-open front vowel, lower than mid-front /e/." },
+      { id: 6, kind: "consonant", tag: "Consonant", ipa: "/ʃ/ vs /ʒ/", title: "Post-Alveolar Fricatives", sub: "ship / vision", audio: [{ label: "ship", speak: "ship", ipa: "/ʃɪp/" }, { label: "vision", speak: "vision", ipa: "/ˈvɪʒn/" }], art: "/ʃ/ is voiceless ('ship'); /ʒ/ is voiced ('vision, measure').", postAction: "Listen and practice 'ship - shop - vision - measure' aloud 3 times.", q: "Which word contains voiced /ʒ/?", opts: ["vision /ˈvɪʒn/", "ship /ʃɪp/", "sip /sɪp/"], ans: 0, exp: "'Vision' (/ˈvɪʒn/) features voiced post-alveolar fricative /ʒ/." },
+      { id: 7, kind: "diphthong", tag: "Diphthong", ipa: "/aɪ/ & /ɔɪ/", title: "Closing Glides to /ɪ/", sub: "sky • boy", audio: [{ label: "sky", speak: "sky", ipa: "/skaɪ/" }, { label: "boy", speak: "boy", ipa: "/bɔɪ/" }], art: "/aɪ/ starts open; /ɔɪ/ starts with rounded back lip posture and glides to /ɪ/.", postAction: "Listen and say 'The joyful boy flies a bright kite' aloud 3 times.", q: "Which pair correctly matches /aɪ/ and /ɔɪ/?", opts: ["buy /baɪ/ & boy /bɔɪ/", "go /ɡəʊ/ & now /naʊ/", "near /nɪə/ & tour /tʊə/"], ans: 0, exp: "'Buy' uses /aɪ/ and 'boy' uses /ɔɪ/." },
+      { id: 8, kind: "process", tag: "Phon. Process", ipa: "Elision", title: "Cluster Elision", sub: "next day → /neks deɪ/", audio: [{ label: "next day", speak: "next day", ipa: "/neks deɪ/" }, { label: "last week", speak: "last week", ipa: "/lɑːs wiːk/" }], art: "Middle plosive /t/ in consonant clusters is omitted for smooth flow.", postAction: "Listen and speak 'next day' and 'last week' naturally 3 times.", q: "Dropping /t/ in 'next day' (/neks deɪ/) illustrates...", opts: ["Elision", "Linking /r/", "Aspiration"], ans: 0, exp: "Elision omits a sound in rapid or clustered speech." },
+      { id: 9, kind: "monophthong", tag: "Monophthong", ipa: "/ʌ/ vs /ɑː/", title: "Central Short vs. Back Long", sub: "cut / cart", audio: [{ label: "cut", speak: "cut", ipa: "/kʌt/" }, { label: "cart", speak: "cart", ipa: "/kɑːt/" }], art: "/ʌ/ is short central; /ɑː/ is long open back.", postAction: "Listen and contrast 'cut' vs. 'cart' aloud 3 times.", q: "Select the accurate IPA pair for 'cut' and 'cart'.", opts: ["/kʌt/ vs. /kɑːt/", "/kæt/ vs. /kʌt/", "/kɒt/ vs. /kɔːt/"], ans: 0, exp: "'Cut' is /kʌt/ and 'cart' is /kɑːt/." },
+      { id: 10, kind: "consonant", tag: "Consonant", ipa: "/tʃ/ vs /dʒ/", title: "English Affricates", sub: "cheap / jeep", audio: [{ label: "cheap", speak: "cheap", ipa: "/tʃiːp/" }, { label: "jeep", speak: "jeep", ipa: "/dʒiːp/" }], art: "Stop closure followed by fricative release; /tʃ/ voiceless, /dʒ/ voiced.", postAction: "Listen and repeat 'cheap - jeep - church - judge' aloud 3 times.", q: "Which pair consists of English affricates?", opts: ["/tʃ/ and /dʒ/", "/p/ and /b/", "/m/ and /n/"], ans: 0, exp: "/tʃ/ and /dʒ/ are the two English affricate phonemes." },
+      { id: 11, kind: "diphthong", tag: "Diphthong", ipa: "/əʊ/ & /aʊ/", title: "Rounding Glides to /ʊ/", sub: "go • house", audio: [{ label: "go home", speak: "go home", ipa: "/ɡəʊ həʊm/" }, { label: "brown cow", speak: "brown cow", ipa: "/braʊn kaʊ/" }], art: "Both diphthongs glide toward rounded back /ʊ/.", postAction: "Listen, round your lips at the glide end, and say 'Go home now' aloud 3 times.", q: "What is the glide target vowel of /əʊ/ and /aʊ/?", opts: ["/ʊ/", "/ɪ/", "/e/"], ans: 0, exp: "Both /əʊ/ and /aʊ/ glide toward /ʊ/." },
+      { id: 12, kind: "process", tag: "Phon. Process", ipa: "Linking /r/", title: "Linking /r/ Across Words", sub: "far away → /fɑːr əˈweɪ/", audio: [{ label: "far away", speak: "far away", ipa: "/fɑːr əˈweɪ/" }, { label: "for ever", speak: "for ever", ipa: "/fər ˈevə/" }], art: "Final orthographic 'r' links into a following vowel sound.", postAction: "Listen and link 'far away' and 'here it is' smoothly 3 times.", q: "When does linking /r/ occur in connected speech?", opts: ["Before a following vowel sound", "Before a glottal stop only", "Only in isolated single words"], ans: 0, exp: "Linking /r/ connects a word ending in 'r' with a following vowel-initial word." },
+      { id: 13, kind: "monophthong", tag: "Monophthong", ipa: "/ʊ/ vs /uː/", title: "Lax vs. Tense Back Vowels", sub: "pull / pool", audio: [{ label: "pull", speak: "pull", ipa: "/pʊl/" }, { label: "pool", speak: "pool", ipa: "/puːl/" }], art: "/ʊ/ is short and lax ('book'); /uː/ is long with tight lip rounding ('food').", postAction: "Listen and say 'Look at the full pool' aloud 3 times.", q: "Which word contains short lax /ʊ/?", opts: ["book /bʊk/", "moon /muːn/", "food /fuːd/"], ans: 0, exp: "'Book' has short /ʊ/ (/bʊk/)." },
+      { id: 14, kind: "consonant", tag: "Consonant", ipa: "/v/ vs /f/", title: "Labiodental Voicing Contrast", sub: "van / fan", audio: [{ label: "van", speak: "van", ipa: "/væn/" }, { label: "fan", speak: "fan", ipa: "/fæn/" }], art: "Upper teeth against lower lip; keep vocal folds vibrating for voiced /v/.", postAction: "Listen and say 'very fine van' aloud 3 times.", q: "What is the place of articulation for /f/ and /v/?", opts: ["Labiodental", "Bilabial", "Velar"], ans: 0, exp: "/f/ and /v/ are labiodental fricatives." },
+      { id: 15, kind: "diphthong", tag: "Diphthong", ipa: "/ɪə/ & /eə/", title: "Centering Diphthongs", sub: "near / hair", audio: [{ label: "near", speak: "near", ipa: "/nɪə/" }, { label: "hair", speak: "hair", ipa: "/heə/" }], art: "Both glide inward toward central schwa /ə/.", postAction: "Listen and contrast 'beer /bɪə/' vs. 'bear /beə/' aloud 3 times.", q: "Which diphthong is found in 'bear' and 'hair'?", opts: ["/eə/", "/aɪ/", "/ɔɪ/"], ans: 0, exp: "'Bear' and 'hair' use centering diphthong /eə/." },
+      { id: 16, kind: "process", tag: "Phon. Process", ipa: "Aspiration", title: "Stop Aspiration [ʰ]", sub: "pin [pʰɪn] vs. spin [spɪn]", audio: [{ label: "pin", speak: "pin", ipa: "[pʰɪn]" }, { label: "spin", speak: "spin", ipa: "[spɪn]" }], art: "Stressed initial /p, t, k/ get a puff of air [ʰ], lost after /s/.", postAction: "Listen and feel the airflow puff on 'pin - top - cat' aloud 3 times.", q: "Where does aspiration [pʰ, tʰ, kʰ] occur?", opts: ["Initial stressed voiceless stops", "After /s/ in 'spin'", "In voiced stops /b, d, g/"], ans: 0, exp: "Voiceless stops /p, t, k/ are aspirated at the start of stressed syllables." },
+      { id: 17, kind: "monophthong", tag: "Monophthong", ipa: "/ɒ/ vs /ɔː/", title: "Back Rounded Contrast", sub: "cot / caught", audio: [{ label: "cot", speak: "cot", ipa: "/kɒt/" }, { label: "caught", speak: "caught", ipa: "/kɔːt/" }], art: "/ɒ/ is short open back; /ɔː/ is long rounded back.", postAction: "Listen and say 'The small dog saw the door' aloud 3 times.", q: "Which word contains long rounded /ɔː/?", opts: ["door /dɔː/", "hot /hɒt/", "dog /dɒɡ/"], ans: 0, exp: "'Door' (/dɔː/) uses long /ɔː/." },
+      { id: 18, kind: "consonant", tag: "Consonant", ipa: "/ŋ/", title: "Velar Nasal /ŋ/", sub: "sing • singer", audio: [{ label: "sing", speak: "sing", ipa: "/sɪŋ/" }, { label: "singer", speak: "singer", ipa: "/ˈsɪŋə/" }], art: "Velar nasal with no extra /g/ plosive at the end of 'sing'.", postAction: "Listen and say 'sing - song - ringing' aloud 3 times cleanly.", q: "What is the correct IPA transcription of 'sing'?", opts: ["/sɪŋ/", "/sɪŋɡ/", "/sɪn/"], ans: 0, exp: "'Sing' is transcribed /sɪŋ/." },
+      { id: 19, kind: "diphthong", tag: "Diphthong", ipa: "/ʊə/", title: "Centering Glide /ʊə/", sub: "tour • pure", audio: [{ label: "tour", speak: "tour", ipa: "/tʊə/" }, { label: "pure", speak: "pure", ipa: "/pjʊə/" }], art: "Glides from high-back rounded /ʊ/ to schwa /ə/.", postAction: "Listen and say 'A pure cure for the tourist' aloud 3 times.", q: "Which word contains /ʊə/?", opts: ["pure /pjʊə/", "pour /pɔː/", "park /pɑːk/"], ans: 0, exp: "'Pure' (/pjʊə/) contains centering diphthong /ʊə/." },
+      { id: 20, kind: "process", tag: "Phon. Process", ipa: "Reduction", title: "Vowel Reduction to /ə/", sub: "banana • can /kən/", audio: [{ label: "banana", speak: "banana", ipa: "/bəˈnɑːnə/" }, { label: "I can go", speak: "I can go", ipa: "/aɪ kən ɡəʊ/" }], art: "Unstressed vowels and weak function words reduce to schwa /ə/.", postAction: "Listen and say 'I can go to class' aloud 3 times with weak 'can' and 'to'.", q: "What vowel does an unstressed syllable typically reduce to?", opts: ["Schwa /ə/", "Long /iː/", "Diphthong /aɪ/"], ans: 0, exp: "Unstressed vowels frequently reduce to neutral schwa /ə/." },
+      { id: 21, kind: "monophthong", tag: "Monophthong", ipa: "/ə/ & /ɜː/", title: "Central Vowels Mastery", sub: "about • bird", audio: [{ label: "about", speak: "about", ipa: "/əˈbaʊt/" }, { label: "bird", speak: "bird", ipa: "/bɜːd/" }], art: "/ə/ is short unstressed; /ɜː/ is long stressed.", postAction: "Listen and say 'The early bird learned a word' aloud 3 times.", q: "How do /ə/ and /ɜː/ differ?", opts: ["/ə/ is short unstressed; /ɜː/ is long stressed", "Both are always short", "Both are front vowels"], ans: 0, exp: "/ə/ occurs in unstressed syllables while /ɜː/ is a long stressed vowel." },
+      { id: 22, kind: "process", tag: "SYNTHESIS", ipa: "INTEGRATED", title: "Connected Speech Synthesis", sub: "Ten boys think about the pure brown bird.", audio: [{ label: "Ten boys think about the pure brown bird.", speak: "Ten boys think about the pure brown bird.", ipa: "/tem bɔɪz θɪŋk əˈbaʊt ðə pjʊə braʊn bɜːd/" }], art: "Combines assimilation (ten boys → tem), dental /θ, ð/, diphthongs /ɔɪ, ʊə, aʊ/, and /ə, ɜː/.", postAction: "Listen twice, then speak the entire sentence aloud 3 times with natural rhythm.", q: "What happens in 'ten boys' (/tem bɔɪz/)?", opts: ["Place assimilation (/n/ → /m/ before /b/)", "Elision of /b/", "Aspiration of /z/"], ans: 0, exp: "/n/ assimilates to bilabial /m/ before /b/ in 'ten boys'." },
+      { id: 23, kind: "finish", tag: "FINISH 🏆", ipa: "🏆 FINISH", title: "Quest Complete!", sub: "Proceed to Practice & Quiz", audio: [{ label: "Congratulations! Quest complete!", speak: "Congratulations! Quest complete!", ipa: "/kənˌɡrætʃuˈleɪʃnz/" }], art: "You reached the end of the 24-tile board. Continue to Tab 3 for guided drills and the 11-item quiz.", postAction: "Say 'Congratulations!' aloud, then open Practice & Quiz to test your knowledge.", q: "Ready to continue to Guided Practice Drills & the 11-Question Quiz?", opts: ["Yes, open Practice & Quiz"], ans: 0, exp: "Great job! Click Continue to go straight to Practice & Quiz." }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 4. GUIDED PRACTICE DRILLS & 11-QUESTION QUIZ DATA
+    // -----------------------------------------------------------------------
+    const PRACTICE_DRILLS = [
+      { id: "drill-1", label: "Drill 1 • Monophthong Contrast", sentence: "Look at the sheep on the ship near the deep pool.", ipa: "/lʊk ət ðə ʃiːp ɒn ðə ʃɪp nɪə ðə diːp puːl/", task: "Listen 2x → Contrast short /ʊ, ɪ/ vs. long /iː, uː/ aloud 3 times." },
+      { id: "drill-2", label: "Drill 2 • Diphthong Glides", sentence: "My brown cow goes home slowly in the clear rain.", ipa: "/maɪ braʊn kaʊ ɡəʊz həʊm ˈsləʊli ɪn ðə klɪə reɪn/", task: "Listen 2x → Glide smoothly through /aɪ, aʊ, əʊ, ɪə, eɪ/ aloud 3 times." },
+      { id: "drill-3", label: "Drill 3 • Dental & Labiodental Consonants", sentence: "Thirty-five thankful friends visited the village.", ipa: "/ˈθɜːti faɪv ˈθæŋkfl frendz ˈvɪzɪtɪd ðə ˈvɪlɪdʒ/", task: "Listen 2x → Monitor /θ, ð/ and /f, v/ articulation aloud 3 times." },
+      { id: "drill-4", label: "Drill 4 • Assimilation & Elision", sentence: "Ten boys left the next day in a good boat.", ipa: "/tem bɔɪz left ðə neks deɪ ɪn ə ɡʊb bəʊt/", task: "Listen 2x → Link 'ten boys' (/tem bɔɪz/) and 'next day' (/neks deɪ/) aloud 3 times." },
+      { id: "drill-5", label: "Drill 5 • Linking /r/ & Weak Forms", sentence: "Far away, a teacher can answer every question.", ipa: "/fɑːr əˈweɪ | ə ˈtiːtʃə kən ˈɑːnsər ˈevri ˈkwestʃən/", task: "Listen 2x → Link /r/ in 'far away' and reduce 'can' to /kən/ aloud 3 times." },
+      { id: "drill-6", label: "Drill 6 • Stop Aspiration", sentence: "Put the pin next to the spinning top.", ipa: "[pʰʊt ðə pʰɪn nekst tə ðə ˈspɪnɪŋ tʰɒp]", task: "Listen 2x → Feel air puff on stressed 'put, pin, top' vs. 'spin' aloud 3 times." },
+      { id: "drill-7", label: "Drill 7 • Minimal Pairs Contrast", sentence: "Sheep ship, bed bad, fan van, cheap jeep.", ipa: "/ʃiːp ʃɪp, bed bæd, fæn væn, tʃiːp dʒiːp/", task: "Listen 2x → Contrast each minimal pair cleanly aloud 3 times." }
+    ];
+
+    const QUIZ_ITEMS = [
+      { q: "1. How many total vowel phonemes (monophthongs + diphthongs) are in standard British RP IPA?", opts: ["20 vowels (12 monophthongs + 8 diphthongs)", "16 vowels (10 monophthongs + 6 diphthongs)", "24 vowels (14 monophthongs + 10 diphthongs)"], ans: 0, exp: "English has 12 monophthongs and 8 diphthongs, totaling 20 vowel sounds." },
+      { q: "2. Which minimal pair contrasts /e/ and /æ/?", opts: ["bed /bed/ vs. bad /bæd/", "sheep /ʃiːp/ vs. ship /ʃɪp/", "pool /puːl/ vs. pull /pʊl/"], ans: 0, exp: "'Bed' has /e/ and 'bad' has lower near-open /æ/." },
+      { q: "3. Which group is a valid English minimal set?", opts: ["pit – pet – pat – put – putt – pot", "cat – dog – bird – fish", "book – table – chair – lamp"], ans: 0, exp: "All six words share /p_t/ and differ only in their medial vowel phoneme." },
+      { q: "4. How are /θ/ ('think') and /ð/ ('this') classified by voicing, place, and manner?", opts: ["Dental fricatives (/θ/ voiceless, /ð/ voiced)", "Bilabial plosives (both voiceless)", "Velar nasals (both voiced)"], ans: 0, exp: "Both have dental place and fricative manner: /θ/ is voiceless and /ð/ is voiced." },
+      { q: "5. What is the place and manner of articulation for /p/ and /b/?", opts: ["Bilabial plosives (/p/ voiceless, /b/ voiced)", "Alveolar fricatives", "Labiodental approximants"], ans: 0, exp: "Both lips form a complete stop (bilabial plosive), contrasting in voicing." },
+      { q: "6. Which IPA transcription correctly represents 'singer'?", opts: ["/ˈsɪŋə/", "/ˈsɪŋɡə/", "/ˈsɪnə/"], ans: 0, exp: "'Singer' contains voiced velar nasal /ŋ/ without a /g/ stop: /ˈsɪŋə/." },
+      { q: "7. Pronouncing 'good boy' as /ɡʊb bɔɪ/ is an example of...", opts: ["Assimilation (/d/ shifts to bilabial /b/ before /b/)", "Elision", "Aspiration"], ans: 0, exp: "Place assimilation adjusts /d/ toward the bilabial place of /b/." },
+      { q: "8. Dropping /t/ in 'next day' (/neks deɪ/) is called...", opts: ["Elision", "Linking /r/", "Vowel reduction"], ans: 0, exp: "Elision is the omission of a sound in connected speech clusters." },
+      { q: "9. Where does strong aspiration [pʰ] occur?", opts: ["In stressed syllable-initial 'pin' [pʰɪn]", "After /s/ in 'spin' [spɪn]", "In voiced 'bin'"], ans: 0, exp: "Voiceless stops /p, t, k/ are aspirated at the start of stressed syllables." },
+      { q: "10. Unstressed vowels in words like 'about' (/əˈbaʊt/) often weaken to...", opts: ["Schwa /ə/", "Long /uː/", "Diphthong /aɪ/"], ans: 0, exp: "Vowel reduction commonly yields neutral schwa /ə/ in unstressed syllables." },
+      { q: "11. Which consonant list contains ONLY voiced consonants?", opts: ["/b, d, g, v, ð, z, m, n, ŋ, l, r/", "/p, t, k, f, θ, s, ʃ, tʃ, h/", "/p, b, t, d, k, g, s, z/"], ans: 0, exp: "All sounds in /b, d, g, v, ð, z, m, n, ŋ, l, r/ are produced with vocal fold vibration." }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 5. CORE STATE & AUDIO SPEECH SYNTHESIS ENGINE
+    // -----------------------------------------------------------------------
+    let speechRate = 1.0;
+    let playerMode = 1;
+    let currentTurn = 0;
+    let isRolling = false;
+    let activeChallengeTile = null;
+    let challengeOralClaimed = false;
+    let challengeQuizAnswered = false;
+    const completedDrills = new Set();
+
+    let players = [
+      { name: "Player 1 (Solo)", short: "P1", pos: 0, xp: 0, color: "bg-[#0f2342] text-white" },
+      { name: "Player 2", short: "P2", pos: 0, xp: 0, color: "bg-amber-500 text-slate-950" }
+    ];
+
+    function playSpeech(text, labelOverride) {
+      const statusTag = document.getElementById("liveSpeechStatus");
+      const eqBars = document.getElementById("challengeEqBars");
+      const modTag = document.getElementById("moduleActiveAudioTag");
+      const spokenText = String(text || "").trim();
+      const displayLabel = labelOverride || spokenText;
+
+      if (!spokenText) return;
+
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+        if (statusTag) statusTag.textContent = "⚠️ Speech audio is not supported in this browser.";
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(spokenText);
+        utterance.lang = "en-GB";
+        utterance.rate = speechRate;
+        utterance.pitch = 1.0;
+
+        const voices = window.speechSynthesis.getVoices() || [];
+        const preferredVoice =
+          voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en-gb")) ||
+          voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en-us")) ||
+          voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+
+        if (preferredVoice) {
+          utterance.voice = preferredVoice;
+        }
+
+        utterance.onstart = () => {
+          if (statusTag) statusTag.textContent = `🔊 Playing (${speechRate}x): "${displayLabel}"`;
+          if (modTag) modTag.textContent = `🔊 Playing: "${displayLabel}"`;
+          if (eqBars) {
+            eqBars.classList.remove("hidden");
+            eqBars.classList.add("flex");
+          }
+        };
+
+        utterance.onend = () => {
+          if (statusTag) statusTag.textContent = `✓ Finished: "${displayLabel}" — follow Post-Listening Action`;
+          if (modTag) modTag.textContent = `✓ Played: "${displayLabel}"`;
+          if (eqBars) {
+            eqBars.classList.add("hidden");
+            eqBars.classList.remove("flex");
+          }
+        };
+
+        utterance.onerror = () => {
+          if (statusTag) statusTag.textContent = `🔊 Audio triggered (${speechRate}x): "${displayLabel}"`;
+          if (eqBars) {
+            eqBars.classList.add("hidden");
+            eqBars.classList.remove("flex");
+          }
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        if (statusTag) statusTag.textContent = `⚠️ Audio error: ${err.message}`;
+      }
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    function toggleSpeechSpeed() {
+      speechRate = speechRate === 1.0 ? 0.7 : 1.0;
+      const label = speechRate === 1.0 ? "Normal (1.0x)" : "Slow (0.7x)";
+      const textEl = document.getElementById("speedIndicatorText");
+      const dotEl = document.getElementById("speedIndicatorDot");
+      const statusEl = document.getElementById("liveSpeechStatus");
+      if (textEl) textEl.textContent = label;
+      if (dotEl) {
+        dotEl.className = speechRate === 1.0
+          ? "w-2 h-2 rounded-full bg-slate-300"
+          : "w-2 h-2 rounded-full bg-amber-400";
+      }
+      if (statusEl) {
+        statusEl.textContent = `🔊 Audio speed switched to ${label}`;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. NAVIGATION TABS & ONBOARDING MODAL CONTROLS
+    // -----------------------------------------------------------------------
+    function switchTab(tabKey) {
+      const sections = document.querySelectorAll(".tab-section");
+      sections.forEach(sec => sec.classList.add("hidden"));
+
+      const target = document.getElementById(`section-${tabKey}`);
+      if (target) target.classList.remove("hidden");
+
+      const keys = ["board", "module", "practice", "summary", "bio", "ai"];
+      keys.forEach(k => {
+        const btn = document.getElementById(`tab-btn-${k}`);
+        if (!btn) return;
+        if (k === tabKey) {
+          btn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-[#0f2342] shadow-sm transition cursor-pointer";
+        } else {
+          btn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-sky-100 hover:bg-white/10 transition cursor-pointer";
+        }
+      });
+
+      if (tabKey === "module") {
+        renderModuleCategory("monophthongs");
+      }
+    }
+
+    function openOnboardingModal() {
+      const modal = document.getElementById("onboardingModal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeOnboardingModal() {
+      const modal = document.getElementById("onboardingModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function testQrLaunch() {
+      const btn = document.getElementById("qrTestBtn");
+      if (btn) {
+        btn.textContent = "✓ Audio Verified! Playing Welcome Prompt...";
+      }
+      playSpeech("Welcome to EPPP 1 Integrated IPA and Phonology Quest!", "Welcome Prompt");
+    }
+
+    // -----------------------------------------------------------------------
+    // 6B. LIVE SCANNABLE QR CODE GENERATOR (FOR HOSTED LINK)
+    // -----------------------------------------------------------------------
+    const QR_URL_STORAGE_KEY = "eppp1_custom_qr_url_v1";
+
+    function getInitialQrUrl() {
+      try {
+        const saved = localStorage.getItem(QR_URL_STORAGE_KEY);
+        if (saved && saved.trim()) return saved.trim();
+      } catch (e) {}
+      if (window.location && /^https?:\/\//i.test(window.location.href)) {
+        return window.location.href;
+      }
+      return "https://app.netlify.com/drop";
+    }
+
+    function renderQrIntoElement(elId, urlText, sizePx) {
+      const box = document.getElementById(elId);
+      if (!box) return;
+      box.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(box, {
+          text: urlText,
+          width: sizePx,
+          height: sizePx,
+          colorDark: "#0f2342",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        box.innerHTML = `<span class="text-[10px] text-slate-600 p-2">QR URL: ${urlText}</span>`;
+      }
+    }
+
+    function updateLiveQrCodes(source) {
+      const aiInput = document.getElementById("customQrUrlInput");
+      const modalInput = document.getElementById("modalQrUrlInput");
+      let rawUrl = "";
+
+      if (source === "modal" && modalInput && modalInput.value.trim()) {
+        rawUrl = modalInput.value.trim();
+      } else if (aiInput && aiInput.value.trim()) {
+        rawUrl = aiInput.value.trim();
+      } else if (modalInput && modalInput.value.trim()) {
+        rawUrl = modalInput.value.trim();
+      } else {
+        rawUrl = getInitialQrUrl();
+      }
+
+      if (!/^https?:\/\//i.test(rawUrl)) {
+        rawUrl = "https://" + rawUrl;
+      }
+
+      if (aiInput) aiInput.value = rawUrl;
+      if (modalInput) modalInput.value = rawUrl;
+
+      const caption = document.getElementById("modalQrCaption");
+      if (caption) caption.textContent = rawUrl;
+
+      try {
+        localStorage.setItem(QR_URL_STORAGE_KEY, rawUrl);
+      } catch (e) {}
+
+      renderQrIntoElement("aiTabQrBox", rawUrl, 124);
+      renderQrIntoElement("modalQrBox", rawUrl, 112);
+
+      const statusTag = document.getElementById("liveSpeechStatus");
+      if (statusTag) {
+        statusTag.textContent = `📱 QR Code updated for: ${rawUrl}`;
+      }
+    }
+
+    function downloadQrCodePng() {
+      const box = document.getElementById("aiTabQrBox");
+      if (!box) return;
+      const canvas = box.querySelector("canvas");
+      const img = box.querySelector("img");
+      let dataUrl = "";
+      if (canvas) {
+        dataUrl = canvas.toDataURL("image/png");
+      } else if (img && img.src) {
+        dataUrl = img.src;
+      }
+      if (!dataUrl) return;
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = "EPPP1-BoardGame-QRCode.png";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. 24-TILE INTERACTIVE BOARD GAME ENGINE
+    // -----------------------------------------------------------------------
+    function tileStyle(kind) {
+      switch (kind) {
+        case "start":
+          return "bg-gradient-to-br from-[#0f2342] to-[#1e3a6e] text-white border-[#0f2342]";
+        case "monophthong":
+          return "bg-sky-50/95 text-slate-900 border-sky-200";
+        case "diphthong":
+          return "bg-indigo-50/95 text-slate-900 border-indigo-200";
+        case "consonant":
+          return "bg-teal-50/95 text-slate-900 border-teal-200";
+        case "process":
+          return "bg-amber-50/95 text-slate-900 border-amber-200";
+        case "finish":
+          return "bg-gradient-to-br from-emerald-700 to-teal-800 text-white border-emerald-700";
+        default:
+          return "bg-white text-slate-900 border-slate-200";
+      }
+    }
+
+    function renderBoardTiles() {
+      const grid = document.getElementById("boardTilesGrid");
+      if (!grid) return;
+
+      const activePlayers = playerMode === 1 ? [players[0]] : players;
+
+      grid.innerHTML = GAME_TILES.map(tile => {
+        const isCurrent = activePlayers.some(p => p.pos === tile.id);
+        const tokensHtml = activePlayers
+          .filter(p => p.pos === tile.id)
+          .map(p => `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${p.color} shadow-xs">${p.short}</span>`)
+          .join("");
+
+        const isDark = tile.kind === "start" || tile.kind === "finish";
+
+        return `
+          <button onclick="openTileChallenge(${tile.id})"
+            class="board-tile text-left p-3.5 rounded-2xl border-2 ${tileStyle(tile.kind)} ${isCurrent ? "tile-current" : ""} flex flex-col justify-between min-h-[126px] cursor-pointer relative">
+            <div class="flex items-center justify-between gap-1 w-full">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${isDark ? "bg-white/15 text-amber-200" : "bg-white/90 text-[#0f2342] border border-slate-200/80"}">
+                #${tile.id} • ${tile.tag}
+              </span>
+              <div class="flex items-center gap-1">${tokensHtml}</div>
+            </div>
+
+            <div class="my-2">
+              <div class="text-sm sm:text-base font-extrabold ipa-symbol ${isDark ? "text-white" : "text-[#0f2342]"}">
+                ${tile.ipa}
+              </div>
+              <div class="text-xs font-bold leading-snug mt-0.5 ${isDark ? "text-sky-100" : "text-slate-800"}">
+                ${tile.title}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between w-full text-[11px] ${isDark ? "text-sky-200" : "text-slate-600"}">
+              <span class="truncate pr-1">${tile.sub}</span>
+              <span class="shrink-0 font-bold">🔊</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderScoreboard() {
+      const container = document.getElementById("scoreboardContainer");
+      if (!container) return;
+
+      const activePlayers = playerMode === 1 ? [players[0]] : players;
+      container.innerHTML = activePlayers.map((p, idx) => {
+        const isTurn = idx === currentTurn;
+        return `
+          <div class="p-3 rounded-2xl border ${isTurn ? "bg-[#eaf3fb] border-sky-300" : "bg-slate-50 border-slate-200"} flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl ${p.color} flex items-center justify-center text-xs font-extrabold">${p.short}</span>
+              <div>
+                <p class="text-xs font-extrabold text-[#0f2342]">${p.name}</p>
+                <p class="text-[11px] text-slate-600">Tile #${p.pos} / 23</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-[#0f2342]">
+              ${p.xp} XP
+            </span>
+          </div>
+        `;
+      }).join("");
+
+      const active = activePlayers[currentTurn] || activePlayers[0];
+      const badge = document.getElementById("activeTokenBadge");
+      const label = document.getElementById("activePlayerLabel");
+      if (badge) {
+        badge.textContent = active.short;
+        badge.className = `w-11 h-11 rounded-2xl ${active.color} flex items-center justify-center font-extrabold text-sm shadow`;
+      }
+      if (label) {
+        label.textContent = active.name;
+      }
+    }
+
+    function setPlayerMode(mode) {
+      playerMode = mode;
+      currentTurn = 0;
+      players[0].name = mode === 1 ? "Player 1 (Solo)" : "Player 1";
+
+      const btn1 = document.getElementById("mode-1p-btn");
+      const btn2 = document.getElementById("mode-2p-btn");
+      if (btn1 && btn2) {
+        btn1.className = mode === 1
+          ? "px-2.5 py-1 rounded-lg text-xs font-bold bg-[#0f2342] text-white cursor-pointer"
+          : "px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer";
+        btn2.className = mode === 2
+          ? "px-2.5 py-1 rounded-lg text-xs font-bold bg-[#0f2342] text-white cursor-pointer"
+          : "px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer";
+      }
+
+      renderBoardTiles();
+      renderScoreboard();
+    }
+
+    function rollDie() {
+      if (isRolling) return;
+      isRolling = true;
+
+      const rollBtn = document.getElementById("rollDieBtn");
+      const diceVisual = document.getElementById("diceVisual");
+      const diceValue = document.getElementById("diceValue");
+      const diceCaption = document.getElementById("diceCaption");
+      const feedBox = document.getElementById("turnFeedBox");
+
+      if (rollBtn) rollBtn.disabled = true;
+      if (diceVisual) {
+        diceVisual.classList.remove("dice-tumbling");
+        void diceVisual.offsetWidth;
+        diceVisual.classList.add("dice-tumbling");
+      }
+
+      const roll = Math.floor(Math.random() * 4) + 1;
+      const active = players[currentTurn];
+      const nextPos = Math.min(GAME_TILES.length - 1, active.pos + roll);
+
+      setTimeout(() => {
+        if (diceValue) diceValue.textContent = String(roll);
+        if (diceCaption) diceCaption.textContent = `Rolled +${roll}`;
+
+        active.pos = nextPos;
+        renderBoardTiles();
+        renderScoreboard();
+
+        if (feedBox) {
+          feedBox.innerHTML = `<strong>${active.name}</strong> rolled <strong>${roll}</strong> and landed on <strong>Tile #${nextPos}: ${GAME_TILES[nextPos].title}</strong>.`;
+        }
+
+        isRolling = false;
+        if (rollBtn) rollBtn.disabled = false;
+        openTileChallenge(nextPos);
+      }, 520);
+    }
+
+    function openTileChallenge(tileId) {
+      const tile = GAME_TILES[tileId];
+      if (!tile) return;
+
+      activeChallengeTile = tile;
+      challengeOralClaimed = false;
+      challengeQuizAnswered = false;
+
+      document.getElementById("challengeTileTag").textContent = `Tile #${tile.id} • ${tile.tag}`;
+      document.getElementById("challengeTileTitle").textContent = tile.title;
+      document.getElementById("challengeTileIpa").textContent = tile.ipa;
+      document.getElementById("challengeArticulationInfo").textContent = tile.art;
+      document.getElementById("challengePostActionText").textContent = tile.postAction;
+      document.getElementById("challengeQuestionText").textContent = tile.q;
+
+      const oralBtn = document.getElementById("pronouncedAloudBtn");
+      if (oralBtn) {
+        oralBtn.disabled = false;
+        oralBtn.textContent = "🎤 I Have Pronounced This Aloud (+10 XP)";
+      }
+
+      const feedbackBox = document.getElementById("challengeFeedbackBox");
+      if (feedbackBox) {
+        feedbackBox.classList.add("hidden");
+        feedbackBox.textContent = "";
+      }
+
+      const audioRow = document.getElementById("challengeAudioRow");
+      audioRow.innerHTML = tile.audio.map(item => `
+        <button onclick="playSpeech('${item.speak.replace(/'/g, "\\'")}', '${item.label.replace(/'/g, "\\'")}')"
+          class="p-3 rounded-xl bg-white hover:bg-sky-100 border border-sky-200 text-left flex items-center justify-between gap-2 transition cursor-pointer shadow-2xs">
+          <div>
+            <div class="text-xs font-extrabold text-[#0f2342]">🔊 ${item.label}</div>
+            <div class="text-[11px] text-slate-600 ipa-symbol">${item.ipa}</div>
+          </div>
+          <span class="px-2 py-1 rounded-lg bg-[#0f2342] text-white text-[10px] font-bold">Listen</span>
+        </button>
+      `).join("");
+
+      const optionsList = document.getElementById("challengeOptionsList");
+      optionsList.innerHTML = tile.opts.map((opt, idx) => `
+        <button onclick="answerTileQuestion(${idx})"
+          class="tile-opt-btn w-full p-3 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 text-left text-xs sm:text-sm font-semibold text-slate-800 transition cursor-pointer">
+          ${String.fromCharCode(65 + idx)}. ${opt}
+        </button>
+      `).join("");
+
+      const modal = document.getElementById("tileChallengeModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      if (tile.audio && tile.audio[0]) {
+        playSpeech(tile.audio[0].speak, tile.audio[0].label);
+      }
+    }
+
+    function markPronouncedAloud() {
+      if (challengeOralClaimed) return;
+      challengeOralClaimed = true;
+
+      const active = players[currentTurn];
+      active.xp += 10;
+      renderScoreboard();
+
+      const oralBtn = document.getElementById("pronouncedAloudBtn");
+      if (oralBtn) {
+        oralBtn.disabled = true;
+        oralBtn.textContent = "✓ Oral Practice Logged (+10 XP)";
+      }
+    }
+
+    function answerTileQuestion(selectedIdx) {
+      if (!activeChallengeTile || challengeQuizAnswered) return;
+      challengeQuizAnswered = true;
+
+      const isCorrect = selectedIdx === activeChallengeTile.ans;
+      const active = players[currentTurn];
+      if (isCorrect) {
+        active.xp += 15;
+        renderScoreboard();
+      }
+
+      const buttons = document.querySelectorAll(".tile-opt-btn");
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === activeChallengeTile.ans) {
+          btn.className = "tile-opt-btn w-full p-3 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-left text-xs sm:text-sm font-bold text-emerald-950";
+        } else if (idx === selectedIdx) {
+          btn.className = "tile-opt-btn w-full p-3 rounded-xl bg-rose-50 border-2 border-rose-400 text-left text-xs sm:text-sm font-semibold text-rose-900";
+        }
+      });
+
+      const feedbackBox = document.getElementById("challengeFeedbackBox");
+      feedbackBox.classList.remove("hidden");
+      feedbackBox.className = isCorrect
+        ? "p-3.5 rounded-2xl text-xs sm:text-sm font-medium border bg-emerald-50 border-emerald-300 text-emerald-950"
+        : "p-3.5 rounded-2xl text-xs sm:text-sm font-medium border bg-amber-50 border-amber-300 text-amber-950";
+      feedbackBox.innerHTML = isCorrect
+        ? `<strong>✓ Correct (+15 XP)!</strong> ${activeChallengeTile.exp}`
+        : `<strong>Note:</strong> ${activeChallengeTile.exp}`;
+    }
+
+    function closeTileChallengeModal() {
+      const wasFinish = activeChallengeTile && activeChallengeTile.kind === "finish";
+      const modal = document.getElementById("tileChallengeModal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      if (playerMode === 2) {
+        currentTurn = (currentTurn + 1) % 2;
+        renderScoreboard();
+      }
+
+      if (wasFinish) {
+        switchTab("practice");
+      }
+    }
+
+    function resetGameBoard() {
+      players.forEach(p => {
+        p.pos = 0;
+        p.xp = 0;
+      });
+      currentTurn = 0;
+      const diceValue = document.getElementById("diceValue");
+      const diceCaption = document.getElementById("diceCaption");
+      const feedBox = document.getElementById("turnFeedBox");
+      if (diceValue) diceValue.textContent = "🎲";
+      if (diceCaption) diceCaption.textContent = "1–4 Die";
+      if (feedBox) {
+        feedBox.textContent = "Board reset! Roll the die to start from Tile #0.";
+      }
+      renderBoardTiles();
+      renderScoreboard();
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. INTEGRATED IPA & PHONOLOGY MODULE + PRACTICE & QUIZ RENDERERS
+    // -----------------------------------------------------------------------
+    function renderModuleCategory(catKey) {
+      const groups = MODULE_DATA[catKey] || [];
+      const container = document.getElementById("moduleCardsContainer");
+      if (!container) return;
+
+      const allKeys = ["monophthongs", "diphthongs", "consonants", "processes", "minimalpairs", "definitions"];
+      allKeys.forEach(k => {
+        const btn = document.getElementById(`mod-btn-${k}`);
+        if (!btn) return;
+        btn.className = k === catKey
+          ? "px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0f2342] text-white cursor-pointer"
+          : "px-3.5 py-2 rounded-xl text-xs font-bold bg-[#faf6ee] text-[#0f2342] border border-[#e4dac7] cursor-pointer";
+      });
+
+      container.innerHTML = groups.map(group => `
+        <div class="space-y-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-[#0f2342]">${group.title}</h3>
+            <p class="text-xs text-slate-600">${group.subtitle}</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            ${group.cards.map(c => `
+              <div onclick="selectModuleCard('${c.word.replace(/'/g, "\\'")}', '${c.sym.replace(/'/g, "\\'")}', '${c.action.replace(/'/g, "\\'")}')"
+                class="p-4 rounded-2xl bg-slate-50/90 hover:bg-[#eaf3fb]/70 border border-slate-200 hover:border-sky-300 transition cursor-pointer flex flex-col justify-between gap-2.5">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2.5 py-1 rounded-xl bg-[#0f2342] text-white text-xs sm:text-sm font-extrabold ipa-symbol">
+                      ${c.sym}
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-[#1e3a6e]">
+                      🔊 Listen
+                    </span>
+                  </div>
+                  <h4 class="text-sm font-extrabold text-[#0f2342] mt-2.5">${c.word}</h4>
+                  <p class="text-xs font-semibold text-[#1e3a6e] ipa-symbol">${c.ipa}</p>
+                  <p class="text-[11px] font-bold text-amber-900 mt-1">${c.contrast}</p>
+                  <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${c.notes}</p>
+                </div>
+                <div class="pt-2 border-t border-slate-200/80 text-[11px] text-slate-700 font-medium">
+                  ${c.action}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function selectModuleCard(word, sym, action) {
+      const banner = document.getElementById("modulePostActionBanner");
+      if (banner) {
+        banner.innerHTML = `<strong>[${sym}] ${word}:</strong> ${action}`;
+      }
+      playSpeech(word, `${sym} — ${word}`);
+    }
+
+    function renderPracticeDrills() {
+      const container = document.getElementById("drillsListContainer");
+      if (!container) return;
+
+      container.innerHTML = PRACTICE_DRILLS.map(d => {
+        const done = completedDrills.has(d.id);
+        return `
+          <div class="p-4 rounded-2xl border ${done ? "bg-emerald-50/70 border-emerald-300" : "bg-[#faf6ee]/80 border-[#e4dac7]"} space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-[#0f2342]">${d.label}</span>
+              <button onclick="playSpeech('${d.sentence.replace(/'/g, "\\'")}', '${d.label.replace(/'/g, "\\'")}')"
+                class="px-3 py-1 rounded-xl bg-[#0f2342] hover:bg-[#1e3a6e] text-white text-[11px] font-bold cursor-pointer">
+                🔊 Play Sentence
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-900">“${d.sentence}”</p>
+            <p class="text-xs text-[#1e3a6e] ipa-symbol">${d.ipa}</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span class="text-[11px] text-slate-600">${d.task}</span>
+              <button onclick="toggleDrillComplete('${d.id}')"
+                class="px-3 py-1 rounded-xl text-[11px] font-bold cursor-pointer ${done ? "bg-emerald-600 text-white" : "bg-white border border-slate-300 text-slate-800 hover:bg-slate-100"}">
+                ${done ? "✓ Completed" : "Mark Practiced"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const badge = document.getElementById("drillCounterBadge");
+      if (badge) {
+        badge.textContent = `${completedDrills.size} / ${PRACTICE_DRILLS.length} Done`;
+      }
+    }
+
+    function toggleDrillComplete(drillId) {
+      if (completedDrills.has(drillId)) {
+        completedDrills.delete(drillId);
+      } else {
+        completedDrills.add(drillId);
+      }
+      renderPracticeDrills();
+    }
+
+    function renderEvaluationQuiz() {
+      const container = document.getElementById("quizQuestionsContainer");
+      if (!container) return;
+
+      container.innerHTML = QUIZ_ITEMS.map((item, qIdx) => `
+        <div id="quiz-card-${qIdx}" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <p class="text-xs sm:text-sm font-bold text-[#0f2342]">${item.q}</p>
+          <div class="space-y-1.5">
+            ${item.opts.map((opt, oIdx) => `
+              <label class="flex items-center gap-2.5 p-2 rounded-xl bg-white border border-slate-200 hover:border-sky-300 text-xs text-slate-800 cursor-pointer">
+                <input type="radio" name="eval-q-${qIdx}" value="${oIdx}" class="accent-[#0f2342]" />
+                <span>${opt}</span>
+              </label>
+            `).join("")}
+          </div>
+          <p id="quiz-exp-${qIdx}" class="hidden text-[11px] font-medium pt-1"></p>
+        </div>
+      `).join("");
+    }
+
+    function submitEvaluationQuiz() {
+      let score = 0;
+      let answeredCount = 0;
+
+      QUIZ_ITEMS.forEach((item, qIdx) => {
+        const selected = document.querySelector(`input[name="eval-q-${qIdx}"]:checked`);
+        const expEl = document.getElementById(`quiz-exp-${qIdx}`);
+        const cardEl = document.getElementById(`quiz-card-${qIdx}`);
+
+        if (selected) {
+          answeredCount++;
+          const val = Number(selected.value);
+          if (val === item.ans) {
+            score++;
+            if (cardEl) cardEl.className = "p-4 rounded-2xl bg-emerald-50/70 border border-emerald-300 space-y-2";
+            if (expEl) {
+              expEl.className = "text-[11px] font-semibold text-emerald-900 pt-1";
+              expEl.textContent = `✓ Correct! ${item.exp}`;
+            }
+          } else {
+            if (cardEl) cardEl.className = "p-4 rounded-2xl bg-rose-50/70 border border-rose-300 space-y-2";
+            if (expEl) {
+              expEl.className = "text-[11px] font-semibold text-rose-900 pt-1";
+              expEl.textContent = `✕ Incorrect. ${item.exp}`;
+            }
+          }
+        } else {
+          if (expEl) {
+            expEl.className = "text-[11px] font-semibold text-amber-900 pt-1";
+            expEl.textContent = `• Unanswered. ${item.exp}`;
+          }
+        }
+      });
+
+      const pct = Math.round((score / QUIZ_ITEMS.length) * 100);
+      const summary = document.getElementById("quizScoreSummary");
+      if (summary) {
+        summary.innerHTML = `Score: <strong>${score} / ${QUIZ_ITEMS.length} (${pct}%)</strong> • Answered ${answeredCount} of ${QUIZ_ITEMS.length} questions.`;
+      }
+    }
+
+    function resetEvaluationQuiz() {
+      renderEvaluationQuiz();
+      const summary = document.getElementById("quizScoreSummary");
+      if (summary) {
+        summary.innerHTML = `Select your answers above and click <strong>Submit &amp; Check Score</strong>.`;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. AUTHOR & LECTURER BIOGRAPHY (LOCALSTORAGE PERSISTENCE + PHOTOS)
+    // -----------------------------------------------------------------------
+    const BIO_STORAGE_KEY = "eppp1_integrated_quest_bio_v2";
+    const DEFAULT_AUTHOR_PHOTO = "https://placehold.co/160x160/0f2342/ffffff?text=Author+Photo";
+    const DEFAULT_LECTURER_PHOTO = "https://placehold.co/160x160/1e3a6e/ffffff?text=Lecturer+Photo";
+
+    function loadSavedBio() {
+      try {
+        const raw = localStorage.getItem(BIO_STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.authorName) document.getElementById("bioAuthorName").textContent = data.authorName;
+        if (data.authorIdClass) document.getElementById("bioAuthorIdClass").textContent = data.authorIdClass;
+        if (data.authorInstitution) document.getElementById("bioAuthorInstitution").textContent = data.authorInstitution;
+        if (data.authorText) document.getElementById("bioAuthorText").textContent = data.authorText;
+        if (data.authorPhoto) document.getElementById("bioAuthorPhoto").src = data.authorPhoto;
+
+        if (data.lecturerName) document.getElementById("bioLecturerName").textContent = data.lecturerName;
+        if (data.lecturerId) document.getElementById("bioLecturerId").textContent = data.lecturerId;
+        if (data.lecturerField) document.getElementById("bioLecturerField").textContent = data.lecturerField;
+        if (data.lecturerText) document.getElementById("bioLecturerText").textContent = data.lecturerText;
+        if (data.lecturerPhoto) document.getElementById("bioLecturerPhoto").src = data.lecturerPhoto;
+      } catch (err) {
+        // Ignore storage read errors in restricted environments
+      }
+    }
+
+    function handleBioPhotoUpload(event, role) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        if (role === "author") {
+          document.getElementById("bioAuthorPhoto").src = dataUrl;
+          document.getElementById("editAuthorPhotoUrl").value = dataUrl;
+        } else {
+          document.getElementById("bioLecturerPhoto").src = dataUrl;
+          document.getElementById("editLecturerPhotoUrl").value = dataUrl;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleBioEditor() {
+      const panel = document.getElementById("bioEditorPanel");
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) {
+        document.getElementById("editAuthorName").value = document.getElementById("bioAuthorName").textContent.trim();
+        document.getElementById("editAuthorIdClass").value = document.getElementById("bioAuthorIdClass").textContent.trim();
+        document.getElementById("editAuthorInstitution").value = document.getElementById("bioAuthorInstitution").textContent.trim();
+        document.getElementById("editAuthorPhotoUrl").value = document.getElementById("bioAuthorPhoto").src;
+        document.getElementById("editAuthorText").value = document.getElementById("bioAuthorText").textContent.trim();
+
+        document.getElementById("editLecturerName").value = document.getElementById("bioLecturerName").textContent.trim();
+        document.getElementById("editLecturerId").value = document.getElementById("bioLecturerId").textContent.trim();
+        document.getElementById("editLecturerField").value = document.getElementById("bioLecturerField").textContent.trim();
+        document.getElementById("editLecturerPhotoUrl").value = document.getElementById("bioLecturerPhoto").src;
+        document.getElementById("editLecturerText").value = document.getElementById("bioLecturerText").textContent.trim();
+      }
+    }
+
+    function saveBioDetails() {
+      const authorPhotoVal = document.getElementById("editAuthorPhotoUrl").value.trim() || DEFAULT_AUTHOR_PHOTO;
+      const lecturerPhotoVal = document.getElementById("editLecturerPhotoUrl").value.trim() || DEFAULT_LECTURER_PHOTO;
+
+      const payload = {
+        authorName: document.getElementById("editAuthorName").value.trim(),
+        authorIdClass: document.getElementById("editAuthorIdClass").value.trim(),
+        authorInstitution: document.getElementById("editAuthorInstitution").value.trim(),
+        authorPhoto: authorPhotoVal,
+        authorText: document.getElementById("editAuthorText").value.trim(),
+        lecturerName: document.getElementById("editLecturerName").value.trim(),
+        lecturerId: document.getElementById("editLecturerId").value.trim(),
+        lecturerField: document.getElementById("editLecturerField").value.trim(),
+        lecturerPhoto: lecturerPhotoVal,
+        lecturerText: document.getElementById("editLecturerText").value.trim()
+      };
+
+      if (payload.authorName) document.getElementById("bioAuthorName").textContent = payload.authorName;
+      if (payload.authorIdClass) document.getElementById("bioAuthorIdClass").textContent = payload.authorIdClass;
+      if (payload.authorInstitution) document.getElementById("bioAuthorInstitution").textContent = payload.authorInstitution;
+      document.getElementById("bioAuthorPhoto").src = payload.authorPhoto;
+      if (payload.authorText) document.getElementById("bioAuthorText").textContent = payload.authorText;
+
+      if (payload.lecturerName) document.getElementById("bioLecturerName").textContent = payload.lecturerName;
+      if (payload.lecturerId) document.getElementById("bioLecturerId").textContent = payload.lecturerId;
+      if (payload.lecturerField) document.getElementById("bioLecturerField").textContent = payload.lecturerField;
+      document.getElementById("bioLecturerPhoto").src = payload.lecturerPhoto;
+      if (payload.lecturerText) document.getElementById("bioLecturerText").textContent = payload.lecturerText;
+
+      try {
+        localStorage.setItem(BIO_STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        // Ignore storage write errors in restricted environments
+      }
+
+      toggleBioEditor();
+    }
+
+    function downloadHtmlWithBio() {
+      const statusTag = document.getElementById("liveSpeechStatus");
+      try {
+        const clone = document.documentElement.cloneNode(true);
+        const modal = clone.querySelector("#onboardingModal");
+        if (modal) {
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }
+        const editorPanel = clone.querySelector("#bioEditorPanel");
+        if (editorPanel) {
+          editorPanel.classList.add("hidden");
+        }
+        const aiEditorPanel = clone.querySelector("#aiPromptEditorPanel");
+        if (aiEditorPanel) {
+          aiEditorPanel.classList.add("hidden");
+        }
+
+        const htmlContent = "<!DOCTYPE html>\n" + clone.outerHTML;
+        const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "EPPP1-IPA-BoardGame-With-Bio.html";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        if (statusTag) {
+          statusTag.textContent = "💾 Downloaded EPPP1-IPA-BoardGame-With-Bio.html with embedded Author & Lecturer Bio!";
+        }
+      } catch (err) {
+        if (statusTag) {
+          statusTag.textContent = `⚠️ Could not export HTML file: ${err.message}`;
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. AI RESPONSIBLE USE & CHRONOLOGICAL PROMPT LOG
+    // -----------------------------------------------------------------------
+    const AI_PROMPT_STORAGE_KEY = "eppp1_ai_prompt_history_v1";
+    let AI_PROMPT_HISTORY = [
+      {
+        step: "Prompt #1 • Initial Product Design",
+        context: "Requesting an interactive digital board game structure for EPPP 1 IPA vowels (monophthongs and diphthongs) with audio pronunciation.",
+        prompt: "“Create an interactive digital board game for EPPP 1 to help students learn and pronounce English IPA monophthongs and diphthongs with audio playback and step-by-step instructions.”"
+      },
+      {
+        step: "Prompt #2 • Integrating Consonants & Phonological Processes",
+        context: "Expanding the board game into a single integrated module covering 24 consonants, 5 phonological processes, post-listening actions, practice drills, and a quiz.",
+        prompt: "“Integrate 24 English consonants, 5 phonological processes (assimilation, elision, linking /r/, aspiration, vowel reduction), post-listening action prompts, oral drills, a quiz, summary, and motivational quotes into one cohesive board game.”"
+      },
+      {
+        step: "Prompt #3 • Minimal Pairs, Minimal Sets & Articulatory Classifications",
+        context: "Adding minimal pairs and minimal sets along with voiced/voiceless distinctions, place and manner of articulation, author/lecturer photo cards, and authoritative sources.",
+        prompt: "“Add minimal pairs and minimal sets, voiced vs. voiceless classifications, place and manner of articulation for consonants, author and lecturer biography cards with photos, and authoritative phonetics and phonology references.”"
+      },
+      {
+        step: "Prompt #4 • Bilingual Concept Definitions (English + Indonesian)",
+        context: "Adding concise Indonesian explanations alongside English definitions to improve learner comprehension.",
+        prompt: "“Add concise Indonesian explanations alongside the English definitions in the learning module so students can understand the articulatory concepts more easily.”"
+      },
+      {
+        step: "Prompt #5 • AI Responsible Use Documentation",
+        context: "Adding an AI transparency tab stating the AI tool used and the prompts applied during development.",
+        prompt: "“Add an AI Responsible Use section that documents the AI tool used (Google Gemini) and displays the prompts used to build this learning media.”"
+      }
+    ];
+
+    function loadSavedAiPrompts() {
+      try {
+        const raw = localStorage.getItem(AI_PROMPT_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          AI_PROMPT_HISTORY = parsed;
+        }
+      } catch (err) {
+        // Ignore storage read errors
+      }
+    }
+
+    function renderAiPromptLog() {
+      const container = document.getElementById("aiPromptLogContainer");
+      const badge = document.getElementById("aiPromptCountBadge");
+      if (!container) return;
+
+      if (badge) {
+        badge.textContent = `${AI_PROMPT_HISTORY.length} Core Prompts`;
+      }
+
+      container.innerHTML = AI_PROMPT_HISTORY.map(item => `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-[#0f2342]">${item.step}</span>
+            <span class="text-[11px] font-semibold text-[#1e3a6e]">AI: Google Gemini</span>
+          </div>
+          <p class="text-[11px] text-slate-600">${item.context}</p>
+          <div class="p-3 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-800 leading-relaxed">
+            ${item.prompt}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleAiPromptEditor() {
+      const panel = document.getElementById("aiPromptEditorPanel");
+      if (!panel) return;
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) {
+        renderAiPromptEditFields();
+      }
+    }
+
+    function renderAiPromptEditFields() {
+      const wrap = document.getElementById("aiPromptEditFields");
+      if (!wrap) return;
+      wrap.innerHTML = AI_PROMPT_HISTORY.map((item, idx) => `
+        <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2" data-prompt-idx="${idx}">
+          <div class="flex items-center justify-between gap-2">
+            <input type="text" class="ai-edit-step flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" value="${item.step.replace(/"/g, "&quot;")}" />
+            <button onclick="removeAiPromptField(${idx})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold cursor-pointer">Delete</button>
+          </div>
+          <input type="text" class="ai-edit-context w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" placeholder="Short description / purpose" value="${item.context.replace(/"/g, "&quot;")}" />
+          <textarea rows="2" class="ai-edit-text w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs">${item.prompt}</textarea>
+        </div>
+      `).join("");
+    }
+
+    function addNewAiPromptField() {
+      AI_PROMPT_HISTORY.push({
+        step: `Prompt #${AI_PROMPT_HISTORY.length + 1} • Custom Prompt`,
+        context: "Describe what you asked the AI to generate or refine.",
+        prompt: "“Write your custom prompt here...”"
+      });
+      renderAiPromptEditFields();
+    }
+
+    function removeAiPromptField(idx) {
+      if (AI_PROMPT_HISTORY.length <= 1) return;
+      AI_PROMPT_HISTORY.splice(idx, 1);
+      renderAiPromptEditFields();
+    }
+
+    function saveAiPromptEdits() {
+      const rows = document.querySelectorAll("#aiPromptEditFields > div");
+      const updated = [];
+      rows.forEach((row, i) => {
+        const step = row.querySelector(".ai-edit-step").value.trim() || `Prompt #${i + 1}`;
+        const context = row.querySelector(".ai-edit-context").value.trim();
+        const prompt = row.querySelector(".ai-edit-text").value.trim();
+        if (prompt) {
+          updated.push({ step, context, prompt });
+        }
+      });
+      if (updated.length > 0) {
+        AI_PROMPT_HISTORY = updated;
+        try {
+          localStorage.setItem(AI_PROMPT_STORAGE_KEY, JSON.stringify(AI_PROMPT_HISTORY));
+        } catch (err) {
+          // Ignore storage write errors
+        }
+      }
+      renderAiPromptLog();
+      toggleAiPromptEditor();
+    }
+
+    function copyAiPromptLog() {
+      const lines = [
+        "AI RESPONSIBLE USE & TRANSPARENCY STATEMENT (EPPP 1)",
+        "AI Tool Used: Google Gemini (Gemini 3 Flash - Web)",
+        "Role of AI: Assisted in generating the interactive HTML/JavaScript digital board game structure, Web Speech audio controls, and modular layout. All linguistic content (IPA symbols, monophthongs, diphthongs, consonants, voicing, place & manner of articulation, minimal pairs/sets, and phonological processes) was reviewed and verified against authoritative references (Roach, 2009; IPA Handbook; Ladefoged & Johnson, 2015).",
+        "",
+        "CORE PROMPT LOG:"
+      ];
+      AI_PROMPT_HISTORY.forEach(item => {
+        lines.push(`${item.step}\nContext: ${item.context}\nPrompt: ${item.prompt}\n`);
+      });
+
+      const fullText = lines.join("\n");
+      const btn = document.getElementById("copyAiLogBtn");
+
+      const textarea = document.createElement("textarea");
+      textarea.value = fullText;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        if (btn) btn.textContent = "✓ Copied All AI Statement & Prompts!";
+      } catch (err) {
+        if (btn) btn.textContent = "⚠️ Copy failed — select text manually";
+      }
+      document.body.removeChild(textarea);
+      setTimeout(() => {
+        if (btn) btn.textContent = "📋 Copy AI Statement & Prompts";
+      }, 2500);
+    }
+
+    // -----------------------------------------------------------------------
+    // INITIALIZE APPLICATION
+    // -----------------------------------------------------------------------
+    loadSavedBio();
+    loadSavedAiPrompts();
+    updateLiveQrCodes();
+    renderBoardTiles();
+    renderScoreboard();
+    renderSummaryQuotes();
+    renderPracticeDrills();
+    renderEvaluationQuiz();
+    renderAiPromptLog();
+  </script>
+</body>
+</html>
